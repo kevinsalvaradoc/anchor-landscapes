@@ -33,7 +33,10 @@ export function BeforeAfter({ before, after, caption, sizes = "100vw", priority 
     if (afterMask.current) afterMask.current.style.transform = `translate3d(${p}%, 0, 0)`;
     if (afterInner.current) afterInner.current.style.transform = `translate3d(${-p}%, 0, 0)`;
     if (seam.current) seam.current.style.transform = `translate3d(${p}%, 0, 0)`;
-    if (range.current && Number(range.current.value) !== Math.round(p)) range.current.value = String(Math.round(p));
+    if (range.current) {
+      if (Number(range.current.value) !== Math.round(p)) range.current.value = String(Math.round(p));
+      range.current.setAttribute("aria-valuetext", `${Math.round(p)}% before, ${100 - Math.round(p)}% after`);
+    }
   }, []);
 
   const fromPointer = (clientX: number) => {
@@ -55,10 +58,10 @@ export function BeforeAfter({ before, after, caption, sizes = "100vw", priority 
           if (e.currentTarget.hasPointerCapture(e.pointerId)) fromPointer(e.clientX);
         }}
       >
-        <Image src={before.src} alt={before.alt} fill sizes={sizes} priority={priority} className="object-cover" draggable={false} />
+        <Image src={before.src} alt={before.alt} fill sizes={sizes} preload={priority} className="object-cover" draggable={false} />
         <div ref={afterMask} className="absolute inset-0 overflow-hidden" style={{ transform: "translate3d(50%, 0, 0)" }}>
           <div ref={afterInner} className="absolute inset-0" style={{ transform: "translate3d(-50%, 0, 0)" }}>
-            <Image src={after.src} alt={after.alt} fill sizes={sizes} priority={priority} className="object-cover" draggable={false} />
+            <Image src={after.src} alt={after.alt} fill sizes={sizes} preload={priority} className="object-cover" draggable={false} />
           </div>
         </div>
 
@@ -76,7 +79,6 @@ export function BeforeAfter({ before, after, caption, sizes = "100vw", priority 
           max={100}
           defaultValue={50}
           aria-label={caption ? `Compare before and after: ${caption}` : "Compare before and after"}
-          aria-valuetext="Percent of the before photo shown"
           onChange={(e) => setPosition(Number(e.target.value))}
           className="peer pointer-events-none absolute inset-0 size-full opacity-0"
         />

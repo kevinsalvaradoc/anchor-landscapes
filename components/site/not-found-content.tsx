@@ -5,9 +5,9 @@ import { site } from "@/lib/content/site";
 export function NotFoundContent() {
   return (
     <section className="mx-auto flex min-h-[80dvh] max-w-[1100px] flex-col justify-center gap-8 px-4 pt-32 pb-24 md:px-8">
-      <span className="text-sm text-dim">Sheet not found</span>
+      <span className="text-sm text-dim">Page not found</span>
       <SplitReveal as="h1" on="load" by="chars" delay={0.2} className="display max-w-[18ch] text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.03] text-fg">
-        This page is not in the drawing set.
+        We could not find that page.
       </SplitReveal>
       <p className="max-w-[52ch] text-lg leading-relaxed text-dim">
         The page may have moved when the site was redesigned. Try one of these instead.

@@ -25,11 +25,19 @@ const previewHost =
   process.env.VERCEL_ENV === "preview" ? process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL : undefined;
 const serverURL = previewHost ? `https://${previewHost}` : process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
 
+// Origins allowed to use the admin session: the site (apex and www) and, on
+// previews, the deployment's own URLs.
+const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+const wwwVariant = siteOrigin?.replace(/^https:\/\/(?!www\.)/, "https://www.");
+const csrf = [
+  siteOrigin,
+  wwwVariant,
+  ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean).map((h) => `https://${h}`),
+].filter((o): o is string => Boolean(o));
+
 export default buildConfig({
   serverURL,
-  csrf: [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
-    .filter((h): h is string => Boolean(h) && process.env.VERCEL_ENV === "preview")
-    .map((h) => `https://${h}`),
+  csrf,
   secret: process.env.PAYLOAD_SECRET ?? "",
   admin: {
     user: Users.slug,
@@ -55,7 +63,7 @@ export default buildConfig({
   ...(process.env.RESEND_API_KEY
     ? {
         email: resendAdapter({
-          defaultFromAddress: process.env.LEAD_FROM_ADDRESS ?? "website@anchorlandscapes.com",
+          defaultFromAddress: process.env.LEAD_FROM_EMAIL?.match(/<([^>]+)>/)?.[1] ?? process.env.LEAD_FROM_EMAIL ?? "website@anchorlandscapes.com",
           defaultFromName: "Anchor Landscapes",
           apiKey: process.env.RESEND_API_KEY,
         }),
@@ -71,10 +79,13 @@ export default buildConfig({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
       alwaysInsertFields: true,
       collections: { media: { disablePayloadAccessControl: true } },
+      // Upload straight from the browser to Blob: phone photos exceed Vercel's 4.5 MB request limit.
+      clientUploads: true,
       token: process.env.BLOB_READ_WRITE_TOKEN ?? "",
     }),
   ],
   graphQL: { disable: true },
+  upload: { limits: { fileSize: 25 * 1024 * 1024 } },
   sharp,
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   telemetry: false,

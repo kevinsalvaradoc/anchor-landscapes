@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { RowLink } from "@/components/kit/row-link";
 import { PageHero } from "@/components/page/page-hero";
 import { CtaBand } from "@/components/page/cta-band";
 import { Fade } from "@/components/motion/reveal";
-import { site } from "@/lib/content/site";
+
 import { getTowns } from "@/lib/cms";
 
-export const metadata: Metadata = {
-  title: `Service Areas: Chicago's North Shore | ${site.name}`,
-  description: "Anchor Landscapes designs and builds outdoor spaces across Chicago's North Shore, from Evanston to Lake Forest.",
-  alternates: { canonical: "/service-areas" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Service Areas: Chicago's North Shore | Anchor Landscapes",
+  description: "Anchor Landscapes designs and builds outdoor spaces across Chicago's North Shore, from Evanston and Wilmette to Highland Park and Lake Forest.",
+  path: "/service-areas",
+});
 
 export default async function ServiceAreasPage() {
   const towns = await getTowns();

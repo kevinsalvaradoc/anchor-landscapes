@@ -25,7 +25,7 @@ export function ProcessStack({ steps, heading }: { steps: { title: string; body:
           Everything is agreed on the drawing before it is built, so what you approve is what you get.
         </p>
         <ButtonLink href={site.consultationHref} variant="ghost" className="mt-8">
-          Start with a consultation
+          Request a Consultation
         </ButtonLink>
         <div aria-hidden className="mt-16 hidden items-end gap-5 md:flex">
           <div className="relative h-24 w-px bg-line">

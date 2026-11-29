@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { HomeHero } from "@/components/home/home-hero";
 import { ServicesPan } from "@/components/home/services-pan";
 import { ProcessStack } from "@/components/home/process-stack";
@@ -6,6 +8,12 @@ import { FaqSection, Towns } from "@/components/home/towns-and-faq";
 import { CtaBand } from "@/components/page/cta-band";
 import { ScrubWords } from "@/components/motion/reveal";
 import { getHome, getProjects, getServices, getTestimonials, getTowns } from "@/lib/cms";
+
+export const metadata: Metadata = pageMeta({
+  title: "Anchor Landscapes | Landscape Design & Build, North Shore",
+  description: "Anchor Landscapes designs and builds complete outdoor spaces on Chicago's North Shore: patios, walls, decks, pergolas, kitchens and planting, from one team.",
+  path: "/",
+});
 
 export default async function Home() {
   const [home, services, projects, testimonials, towns] = await Promise.all([

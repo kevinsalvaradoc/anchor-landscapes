@@ -21,13 +21,27 @@ export const leadSchema = z.object({
   town: z.string({ error: "Choose the town." }).trim().min(1, "Choose the town.").max(80),
   zip: z.string().trim().regex(/^\d{5}$/, "Enter a 5-digit ZIP code."),
   name: z.string().trim().min(2, "Enter your name.").max(120),
-  email: z.email("Enter a valid email address.").trim(),
+  email: z.string().trim().max(254).pipe(z.email("Enter a valid email address.")),
   phone: z
     .string()
     .trim()
+    .max(40, "Enter a phone number with area code.")
     .refine((v) => v.replace(/\D/g, "").length >= 10, "Enter a phone number with area code."),
   source: optional,
-  photoUrls: z.array(z.url()).max(8).default([]),
+  // Only our own consultation uploads (Vercel Blob), never arbitrary links.
+  photoUrls: z
+    .array(
+      z.url().refine((u) => {
+        try {
+          const url = new URL(u);
+          return url.protocol === "https:" && url.hostname.endsWith(".public.blob.vercel-storage.com") && url.pathname.startsWith("/consultations/");
+        } catch {
+          return false;
+        }
+      }, "Invalid photo."),
+    )
+    .max(8)
+    .default([]),
   landingPage: optional,
   utm: optional,
 });

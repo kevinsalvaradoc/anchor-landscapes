@@ -1,13 +1,14 @@
 import { Fade, SplitReveal } from "@/components/motion/reveal";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/page/breadcrumbs";
 import { site } from "@/lib/content/site";
 
-export const metadata: Metadata = {
-  title: `Privacy Policy | ${site.name}`,
-  description: "How Anchor Landscapes collects and uses information submitted through this website.",
-  alternates: { canonical: "/privacy-policy" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Privacy Policy | Anchor Landscapes",
+  description: "How Anchor Landscapes collects, uses and protects the information you submit through this website, including consultation requests.",
+  path: "/privacy-policy",
+});
 
 // Draft for Kevin to review. Not legal advice.
 const sections = [

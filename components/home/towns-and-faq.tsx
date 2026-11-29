@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/seo";
 import Link from "next/link";
 import { Plus } from "@phosphor-icons/react/dist/ssr";
 import type { Faq } from "@/lib/content/site";
@@ -8,13 +9,13 @@ import { KineticMarquee } from "@/components/motion/media";
 /** Town names drifting past; scrolling speeds them up and sets their direction. The first set is the accessible one. */
 export function Towns({ towns, heading = "Designing and building across the North Shore." }: { towns: { name: string; slug: string }[]; heading?: string }) {
   const row = (hidden: boolean) => (
-    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center gap-14 pr-14">
+    <ul aria-hidden={hidden || undefined} className={`flex shrink-0 items-center gap-14 pr-14 motion-reduce:flex-wrap motion-reduce:gap-y-2 motion-reduce:px-4 md:motion-reduce:px-8 ${hidden ? "motion-reduce:hidden" : ""}`}>
       {towns.map((t) => (
         <li key={t.slug}>
           <Link
             href={`/service-areas/${t.slug}`}
             tabIndex={hidden ? -1 : undefined}
-            className="text-[clamp(2.25rem,5.4vw,4.75rem)] font-medium tracking-[-0.04em] whitespace-nowrap text-fg/20 transition-colors duration-300 hover:text-fg"
+            className="text-[clamp(2.25rem,5.4vw,4.75rem)] font-medium tracking-[-0.04em] whitespace-nowrap text-fg/45 transition-colors duration-300 hover:text-fg focus-visible:text-fg"
           >
             {t.name}
           </Link>
@@ -28,7 +29,7 @@ export function Towns({ towns, heading = "Designing and building across the Nort
         <SplitReveal id="towns-heading" className="display max-w-[22ch] text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.08] text-fg">
           {heading}
         </SplitReveal>
-        <TextLink href="/service-areas" className="hidden shrink-0 md:inline-flex">
+        <TextLink href="/service-areas" className="shrink-0">
           Service areas
         </TextLink>
       </div>
@@ -42,7 +43,7 @@ export function Towns({ towns, heading = "Designing and building across the Nort
 
 export function FaqSection({ faqs, heading = "Questions before you start." }: { faqs: Faq[]; heading?: string }) {
   if (faqs.length === 0) return null;
-  const jsonLd = {
+  const schema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
@@ -67,7 +68,7 @@ export function FaqSection({ faqs, heading = "Questions before you start." }: { 
           ))}
         </div>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
     </section>
   );
 }

@@ -22,11 +22,11 @@ export function PageHero({ crumbs, title, summary, photo, facts = [], showAction
     <ScrollExit className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 md:px-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
       <div className="flex flex-col gap-6">
         <Breadcrumbs items={crumbs} />
-        <SplitReveal as="h1" on="load" delay={0.15} className="display max-w-[16ch] text-[clamp(2.6rem,5.6vw,5.25rem)] leading-[0.98] text-fg">
+        <SplitReveal as="h1" on="load" desktopOnly delay={0.15} className="display max-w-[16ch] text-[clamp(2.6rem,5.6vw,5.25rem)] leading-[0.98] text-fg">
           {title}
         </SplitReveal>
       </div>
-      <Fade group delay={0.5} className="flex flex-col gap-6 lg:pb-2">
+      <Fade group desktopOnly delay={0.5} className="flex flex-col gap-6 lg:pb-2">
         <p className="max-w-[44ch] text-lg leading-relaxed text-fg/80">{summary}</p>
         {showActions && (
           <div className="flex flex-wrap items-center gap-3">
@@ -56,7 +56,7 @@ export function PageHero({ crumbs, title, summary, photo, facts = [], showAction
     return (
       <section className="relative isolate flex min-h-[86dvh] flex-col justify-end gap-10 overflow-hidden pt-32 pb-12 md:pb-16">
         <HeroMedia className="absolute inset-0 -z-10">
-          <Image src={photo.src} alt={photo.alt} fill priority quality={85} sizes="100vw" className="object-cover" />
+          <Image src={photo.src} alt={photo.alt} fill preload fetchPriority="high" quality={85} sizes="100vw" className="object-cover" />
         </HeroMedia>
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 bg-gradient-to-b from-canvas/85 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-canvas via-canvas/75 to-canvas/10" />

@@ -13,7 +13,7 @@ export async function SiteHeader() {
     <HeaderShell>
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-8 px-4 md:px-8">
         <Link href="/" data-intro className="shrink-0" aria-label="Anchor Landscapes, home">
-          <Image src="/brand/anchor-logo-light.png" alt="Anchor Landscapes" width={1065} height={325} priority className="h-8 w-auto md:h-9" />
+          <Image src="/brand/anchor-logo-light.png" alt="Anchor Landscapes" width={1065} height={325} loading="eager" sizes="160px" className="h-8 w-auto md:h-9" />
         </Link>
 
         <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
@@ -32,7 +32,7 @@ export async function SiteHeader() {
               ))}
             <li data-intro>
               <a href={site.snowUrl} target="_blank" rel="noopener" className="draw text-[15px] text-fg/85 transition-colors duration-150 hover:text-fg">
-                Snow &amp; Ice
+                Snow &amp; Ice<span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
           </ul>

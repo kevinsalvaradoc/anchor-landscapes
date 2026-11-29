@@ -34,8 +34,8 @@ export const homeIntro =
 
 export const hero = {
   // Placeholder headline until Kevin supplies the final wording.
-  headline: "Drawn for your yard. Built by the same team.",
-  sub: "Anchor designs your outdoor space and builds it, from the first plan to the final stone.",
+  headline: "Outdoor spaces, designed and built by one team.",
+  sub: "From the first plan to the final stone, one team on Chicago's North Shore.",
   plan: {
     src: "/images/placeholder/hero-plan.webp",
     alt: "Pencil drawing of a pergola over a backyard deck with dining table and planters",

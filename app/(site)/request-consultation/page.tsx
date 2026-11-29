@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Envelope, Phone } from "@phosphor-icons/react/dist/ssr";
 import { Breadcrumbs } from "@/components/page/breadcrumbs";
 import { ConsultationForm } from "@/components/forms/consultation-form";
 import { site } from "@/lib/content/site";
 import { getServices, getTowns } from "@/lib/cms";
 
-export const metadata: Metadata = {
-  title: `Request a Consultation | ${site.name}`,
+export const metadata: Metadata = pageMeta({
+  title: "Request a Consultation | Anchor Landscapes",
   description: "Tell us about your outdoor project on Chicago's North Shore and we will set up a time to walk the property with you.",
-  alternates: { canonical: "/request-consultation" },
-};
+  path: "/request-consultation",
+});
 
 const next = [
   { title: "We review your request", body: "We look at the project, the address and any photos you sent." },

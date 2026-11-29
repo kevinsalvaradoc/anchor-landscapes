@@ -78,7 +78,7 @@
   --accent-foreground: var(--on-accent);
   --destructive: oklch(0.7 0.17 25);
   --border: var(--line);
-  --input: oklch(0.95 0.006 120 / 0.2);
+  --input: oklch(0.95 0.006 120 / 0.45); /* 3:1 non-text contrast */
   --ring: var(--accent);
   --radius: 0rem;
   color-scheme: dark;
@@ -91,6 +91,9 @@
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
+    /* Keep focused and anchored targets clear of the fixed header and the phone action bar. */
+    scroll-padding-top: 88px;
+    scroll-padding-bottom: 96px;
     scrollbar-color: oklch(0.95 0.006 120 / 0.25) var(--canvas);
   }
   body {
@@ -155,12 +158,19 @@
     transform: scaleX(0);
   }
 }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .js [data-split-lg],
+  .js [data-fade-lg],
+  .js [data-fade-group-lg] > * {
+    visibility: hidden;
+  }
+}
 
 /* Hero curtain: exists only when it will animate (JS on, motion allowed). */
 .hero-curtain {
   display: none;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   .js .hero-curtain {
     display: block;
   }

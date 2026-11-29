@@ -12,13 +12,13 @@ async function CopyrightYear() {
 export async function SiteFooter() {
   const [services, towns] = await Promise.all([getServices(), getTowns()]);
   const heading = "mb-5 text-sm font-medium text-dim";
-  const item = "draw text-[15px] text-fg/85 transition-colors duration-150 hover:text-fg";
+  const item = "draw inline-block py-1.5 text-[15px] text-fg/85 transition-colors duration-150 hover:text-fg";
   return (
     <footer className="border-t border-line bg-surface pb-28 lg:pb-0">
       <div className="mx-auto max-w-[1440px] px-4 pt-20 md:px-8">
         <Fade group className="grid gap-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-6">
-            <Image src="/brand/anchor-logo-light.png" alt="Anchor Landscapes" width={1065} height={325} className="h-10 w-auto self-start" />
+            <Image src="/brand/anchor-logo-light.png" alt="Anchor Landscapes" width={1065} height={325} sizes="180px" className="h-10 w-auto self-start" />
             <p className="max-w-[30ch] text-[15px] leading-relaxed text-dim">
               Landscape design and build on Chicago&apos;s North Shore. One team, from the first drawing to the final stone.
             </p>
@@ -29,7 +29,7 @@ export async function SiteFooter() {
           </div>
           <div>
             <h2 className={heading}>Services</h2>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-0.5">
               {services.map((s) => (
                 <li key={s.slug}><Link href={s.href} className={item}>{s.title}</Link></li>
               ))}
@@ -37,7 +37,7 @@ export async function SiteFooter() {
           </div>
           <div>
             <h2 className={heading}>Service areas</h2>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-0.5">
               {towns.map((t) => (
                 <li key={t.slug}><Link href={`/service-areas/${t.slug}`} className={item}>{t.name}</Link></li>
               ))}
@@ -45,12 +45,12 @@ export async function SiteFooter() {
           </div>
           <div>
             <h2 className={heading}>Company</h2>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-0.5">
               {nav.filter((n) => n.label !== "Services" && n.label !== "Service Areas").map((n) => (
                 <li key={n.href}><Link href={n.href} className={item}>{n.label}</Link></li>
               ))}
               <li><Link href={site.consultationHref} className={item}>Request a Consultation</Link></li>
-              <li><a href={site.snowUrl} target="_blank" rel="noopener" className={item}>Snow &amp; Ice Management</a></li>
+              <li><a href={site.snowUrl} target="_blank" rel="noopener" className={item}>Snow &amp; Ice<span className="sr-only"> (opens in a new tab)</span></a></li>
             </ul>
           </div>
         </Fade>

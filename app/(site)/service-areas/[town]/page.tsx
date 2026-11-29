@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { describe, pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +9,7 @@ import { CtaBand } from "@/components/page/cta-band";
 import { FeaturedProjects } from "@/components/home/gated-sections";
 import { FaqSection } from "@/components/home/towns-and-faq";
 import { Fade, PopGroup, SplitReveal } from "@/components/motion/reveal";
-import { site } from "@/lib/content/site";
+
 import { getProjects, getServices, getTown, getTowns } from "@/lib/cms";
 
 // Every known slug is prerendered; only unknown slugs (404s) block.
@@ -22,11 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/service-areas/[to
   const { town } = await params;
   const t = await getTown(town);
   if (!t) return {};
-  return {
-    title: `Landscape Design & Build in ${t.name}, IL | ${site.name}`,
-    description: t.intro,
-    alternates: { canonical: `/service-areas/${t.slug}` },
-  };
+  return pageMeta({ title: `Landscaping in ${t.name}, IL | Anchor Landscapes`, description: describe(t.intro), path: `/service-areas/${t.slug}` });
 }
 
 export default async function TownPage({ params }: PageProps<"/service-areas/[town]">) {
@@ -51,8 +48,6 @@ export default async function TownPage({ params }: PageProps<"/service-areas/[to
         facts={[
           { label: "Town", value: `${t.name}, IL` },
           { label: "County", value: t.county },
-          { label: "Designed by", value: "Anchor" },
-          { label: "Built by", value: "Anchor" },
         ]}
       />
 

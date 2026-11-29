@@ -1,13 +1,18 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /** Issues short-lived upload tokens for consultation photos (images only, 10 MB each). */
 export async function POST(request: Request) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json({ error: "Photo upload is not configured." }, { status: 501 });
+    return NextResponse.json({ error: "Photo upload is not available right now." }, { status: 501 });
   }
-  const body = (await request.json()) as HandleUploadBody;
+  // Token requests: a form allows 8 photos, so 30 per 10 minutes per connection is generous.
+  if (!rateLimit(`upload:${await clientIp()}`, 30, 10 * 60_000)) {
+    return NextResponse.json({ error: "Too many uploads. Please try again later." }, { status: 429 });
+  }
   try {
+    const body = (await request.json()) as HandleUploadBody;
     const result = await handleUpload({
       body,
       request,
@@ -23,6 +28,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(result);
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 400 });
+    console.error("[upload] rejected", error);
+    return NextResponse.json({ error: "This photo could not be uploaded." }, { status: 400 });
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Script from "next/script";
 import { upload } from "@vercel/blob/client";
@@ -19,6 +19,21 @@ const stepOf: Record<string, number> = {
 const MAX_PHOTOS = 8;
 const turnstileKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
+// Messages for the browser-side checks (same wording as the server's).
+const requiredMessage: Record<string, string> = {
+  description: "Tell us a little about the project.",
+  budget: "Choose a budget range.",
+  timeline: "Choose a timeline.",
+  address: "Enter the project address.",
+  town: "Choose the town.",
+  zip: "Enter a 5-digit ZIP code.",
+  name: "Enter your name.",
+  email: "Enter a valid email address.",
+  phone: "Enter a phone number with area code.",
+};
+
+type TurnstileApi = { render(el: HTMLElement, o: Record<string, unknown>): string; reset(id?: string): void; remove(id: string): void };
+
 type Photo = { id: string; name: string; preview: string; url?: string; failed?: boolean };
 
 const inputClass =
@@ -27,7 +42,7 @@ const inputClass =
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="text-sm text-destructive">
+    <p id={id} role="alert" className="text-sm text-destructive">
       {message}
     </p>
   );
@@ -48,6 +63,9 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const lastStep = useRef(0);
+  const turnstileBox = useRef<HTMLDivElement>(null);
+  const turnstileId = useRef<string | null>(null);
+  const [stepAnnouncement, setStepAnnouncement] = useState("");
 
   // Sections rise in on load.
   useGSAP(
@@ -67,6 +85,11 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
       const dir = step > lastStep.current ? 1 : -1;
       if (step === lastStep.current) return;
       lastStep.current = step;
+      // Keyboard and screen-reader users land on the new step's heading.
+      setStepAnnouncement(`Step ${step + 1} of ${steps.length}: ${steps[step]}`);
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        formRef.current?.querySelector<HTMLElement>(`fieldset[data-step="${step}"] legend`)?.focus({ preventScroll: true });
+      }
       const mm = gsap.matchMedia();
       mm.add(`${MOTION_OK} and (max-width: 1023px)`, () => {
         const current = formRef.current!.querySelector(`fieldset[data-step="${step}"]`);
@@ -87,8 +110,8 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
   useEffect(() => {
     meta.current = {
       startedAt: String(Date.now()),
-      landingPage: document.referrer || window.location.pathname,
-      utm: window.location.search.slice(1),
+      landingPage: sessionStorage.getItem("anchor-landing") || window.location.pathname,
+      utm: [sessionStorage.getItem("anchor-landing-query"), document.referrer && `ref=${document.referrer}`].filter(Boolean).join("&"),
     };
     const form = formRef.current;
     if (form) {
@@ -102,7 +125,36 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
   useEffect(() => {
     if (!state?.errors) return;
     formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    const ts = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+    if (ts && turnstileId.current) ts.reset(turnstileId.current);
   }, [state]);
+
+  // Turnstile, rendered explicitly so it also appears after client-side navigation.
+  useEffect(() => {
+    if (!turnstileKey || !turnstileBox.current) return;
+    let cancelled = false;
+    const mount = () => {
+      const ts = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+      if (cancelled || !ts || !turnstileBox.current || turnstileId.current) return;
+      turnstileId.current = ts.render(turnstileBox.current, { sitekey: turnstileKey, theme: "dark" });
+    };
+    const timer = window.setInterval(mount, 250);
+    mount();
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      const ts = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+      if (ts && turnstileId.current) ts.remove(turnstileId.current);
+      turnstileId.current = null;
+    };
+  }, []);
+
+  // Release photo previews when the form goes away.
+  const photosRef = useRef(photos);
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+  useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.preview)), []);
 
   function validateStep(i: number) {
     const form = formRef.current;
@@ -112,15 +164,22 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
     if (i === 0 && form.querySelectorAll('input[name="services"]:checked').length === 0) {
       next.services = "Choose at least one service.";
     }
-    const invalid = Array.from(fieldset?.querySelectorAll<HTMLInputElement>("input, select, textarea") ?? []).find(
-      (el) => el.name !== "services" && !el.checkValidity(),
-    );
-    setClientErrors(next);
-    if (invalid) {
-      invalid.reportValidity();
+    const fields = Array.from(fieldset?.querySelectorAll<HTMLInputElement>("input, select, textarea") ?? []);
+    for (const el of fields) {
+      if (el.name && el.name !== "services" && !el.checkValidity()) next[el.name as keyof FieldErrors] ??= requiredMessage[el.name] ?? el.validationMessage;
+    }
+    // Keep errors from other steps; replace this step's.
+    setClientErrors((prev) => {
+      const kept = Object.fromEntries(Object.entries(prev).filter(([k]) => (stepOf[k] ?? 2) !== i));
+      return { ...kept, ...next };
+    });
+    const firstKey = Object.keys(next)[0];
+    if (firstKey) {
+      const target = firstKey === "services" ? fieldset?.querySelector<HTMLElement>('input[name="services"]') : fields.find((el) => el.name === firstKey);
+      target?.focus();
       return false;
     }
-    return Object.keys(next).length === 0;
+    return true;
   }
 
   async function addPhotos(files: FileList | null) {
@@ -150,20 +209,26 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
   return (
     <form
       ref={formRef}
-      action={action}
       noValidate
       onSubmit={(e) => {
+        // Submitted through a transition rather than <form action>, so the
+        // customer's answers stay in place if the server sends back errors.
+        e.preventDefault();
         for (const i of [0, 1, 2]) {
           if (!validateStep(i)) {
-            e.preventDefault();
             setStep(i);
             return;
           }
         }
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
       }}
       className="flex flex-col gap-10"
     >
       {/* Progress, phones only */}
+      <p aria-live="polite" className="sr-only">
+        {stepAnnouncement}
+      </p>
       <div className="flex flex-col gap-3 lg:hidden" aria-hidden>
         <div className="flex justify-between text-[13px] text-dim">
           <span className="text-sm">Step {step + 1} of {steps.length}</span>
@@ -182,7 +247,7 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
 
       {/* Step 1: project */}
       <fieldset data-fade="" data-step="0" className={`flex flex-col gap-8 ${step === 0 ? "" : "max-lg:hidden"}`}>
-        <legend className="mb-6 flex w-full items-baseline justify-between border-b border-line pb-3">
+        <legend tabIndex={-1} className="outline-none mb-6 flex w-full items-baseline justify-between border-b border-line pb-3">
           <span className="text-2xl font-medium tracking-tight text-fg">The project</span>
           <span className="hidden text-sm text-dim lg:inline">1 of 3</span>
         </legend>
@@ -199,7 +264,7 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
                   {[c.title, ...c.subServices.map((s) => s.title)].map((label, i) => (
                     <label key={label} className="cursor-pointer">
                       <input type="checkbox" name="services" value={label} className="peer sr-only" />
-                      <span className="inline-flex min-h-11 items-center border border-line px-4 text-[15px] text-fg transition-[color,background-color,border-color,transform] duration-200 select-none active:scale-[0.97] peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-fg/50">
+                      <span className="inline-flex min-h-11 items-center border border-fg/40 px-4 text-[15px] text-fg transition-[color,background-color,border-color,transform] duration-200 select-none active:scale-[0.97] peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-fg/50">
                         {i === 0 && c.subServices.length > 0 ? `${label} (general)` : label}
                       </span>
                     </label>
@@ -263,9 +328,12 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
                   {p.url && <input type="hidden" name="photoUrls" value={p.url} />}
                   <button
                     type="button"
-                    onClick={() => setPhotos((all) => all.filter((x) => x.id !== p.id))}
+                    onClick={() => {
+                      URL.revokeObjectURL(p.preview);
+                      setPhotos((all) => all.filter((x) => x.id !== p.id));
+                    }}
                     aria-label={`Remove ${p.name}`}
-                    className="absolute top-1 right-1 grid size-7 place-items-center bg-canvas/80 text-fg"
+                    className="absolute top-0 right-0 grid size-10 place-items-center bg-canvas/85 text-fg"
                   >
                     <X size={14} />
                   </button>
@@ -279,7 +347,7 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
 
       {/* Step 2: budget and timing */}
       <fieldset data-fade="" data-step="1" className={`flex flex-col gap-8 ${step === 1 ? "" : "max-lg:hidden"}`}>
-        <legend className="mb-6 flex w-full items-baseline justify-between border-b border-line pb-3">
+        <legend tabIndex={-1} className="outline-none mb-6 flex w-full items-baseline justify-between border-b border-line pb-3">
           <span className="text-2xl font-medium tracking-tight text-fg">Budget and timing</span>
           <span className="hidden text-sm text-dim lg:inline">2 of 3</span>
         </legend>
@@ -296,7 +364,7 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
               {g.options.map((o) => (
                 <label key={o} className="cursor-pointer">
                   <input type="radio" name={g.name} value={o} required className="peer sr-only" />
-                  <span className="flex min-h-12 items-center border border-line px-4 text-[15px] text-fg transition-[color,background-color,border-color,transform] duration-200 select-none active:scale-[0.97] peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-fg/50">
+                  <span className="flex min-h-12 items-center border border-fg/40 px-4 text-[15px] text-fg transition-[color,background-color,border-color,transform] duration-200 select-none active:scale-[0.97] peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-fg/50">
                     {o}
                   </span>
                 </label>
@@ -309,7 +377,7 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
 
       {/* Step 3: property and contact */}
       <fieldset data-fade="" data-step="2" className={`flex flex-col gap-6 ${step === 2 ? "" : "max-lg:hidden"}`}>
-        <legend className="mb-6 flex w-full items-baseline justify-between border-b border-line pb-3">
+        <legend tabIndex={-1} className="outline-none mb-6 flex w-full items-baseline justify-between border-b border-line pb-3">
           <span className="text-2xl font-medium tracking-tight text-fg">Property and contact</span>
           <span className="hidden text-sm text-dim lg:inline">3 of 3</span>
         </legend>
@@ -371,8 +439,8 @@ export function ConsultationForm({ services, towns }: { services: ServiceCategor
 
         {turnstileKey && (
           <>
-            <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" />
-            <div className="cf-turnstile" data-sitekey={turnstileKey} data-theme="light" />
+            <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" />
+            <div ref={turnstileBox} className="min-h-[65px]" />
           </>
         )}
       </fieldset>

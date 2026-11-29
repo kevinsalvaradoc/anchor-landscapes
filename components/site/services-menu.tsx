@@ -26,7 +26,7 @@ export function ServicesMenu({ services }: { services: ServiceCategory[] }) {
                   <li key={s.slug} className=" p-4 transition-colors duration-150 hover:bg-raised">
                     <NavigationMenuLink
                       render={<Link href={s.href} />}
-                      className="group flex items-center justify-between gap-3 p-0 text-[15px] font-medium text-fg hover:bg-transparent focus:bg-transparent"
+                      className="group flex items-center justify-between gap-3 p-0 text-[15px] font-medium text-fg hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                     >
                       {s.title}
                       <ArrowRight size={14} aria-hidden className="text-dim opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
@@ -50,7 +50,7 @@ export function ServicesMenu({ services }: { services: ServiceCategory[] }) {
                 <li className="flex items-end p-4">
                   <NavigationMenuLink
                     render={<Link href="/services" />}
-                    className="group flex items-center gap-2 p-0 text-[15px] font-medium text-accent-fg hover:bg-transparent focus:bg-transparent"
+                    className="group flex items-center gap-2 p-0 text-[15px] font-medium text-accent-fg hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                   >
                     All services
                     <ArrowRight size={15} aria-hidden className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />

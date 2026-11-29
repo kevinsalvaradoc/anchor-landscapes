@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { describe, pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +7,7 @@ import { Breadcrumbs } from "@/components/page/breadcrumbs";
 import { CtaBand } from "@/components/page/cta-band";
 import { BeforeAfter } from "@/components/projects/before-after";
 import { Gallery } from "@/components/projects/gallery";
-import { site } from "@/lib/content/site";
+
 import { getProjects, getServices } from "@/lib/cms";
 
 // Cache Components needs at least one param; with no real projects yet the
@@ -25,11 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const { slug } = await params;
   const p = (await getProjects()).find((x) => x.slug === slug);
   if (!p) return {};
-  return {
-    title: `${p.title}, ${p.town} | ${site.name}`,
-    description: p.scope ?? `${p.title} in ${p.town}, IL, designed and built by Anchor Landscapes.`,
-    alternates: { canonical: `/projects/${p.slug}` },
-  };
+  return pageMeta({ title: `${p.title}, ${p.town} | Anchor Landscapes`, description: describe(p.scope ?? `${p.title} in ${p.town}, IL.`), path: `/projects/${p.slug}` });
 }
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
@@ -56,7 +53,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <h1 className="display max-w-[20ch] text-[clamp(2.4rem,4.6vw,4.25rem)] leading-[1.03] text-fg">{p.title}</h1>
         </div>
         <div className="relative mx-auto aspect-[16/9] max-w-[1440px] md:aspect-[21/9]">
-          <Image src={p.after.src} alt={p.after.alt} fill priority sizes="100vw" className="object-cover" />
+          <Image src={p.after.src} alt={p.after.alt} fill preload fetchPriority="high" sizes="100vw" className="object-cover" />
         </div>
         <dl className="mx-auto grid max-w-[1440px] grid-cols-2 border-t border-line md:grid-cols-4">
           {facts.map((f) => (

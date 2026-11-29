@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { describe, pageMeta, businessId, jsonLd } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page/page-hero";
 import { CtaBand } from "@/components/page/cta-band";
@@ -21,11 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[category]">): Pr
   const { category } = await params;
   const s = (await getServices()).find((x) => x.slug === category);
   if (!s) return {};
-  return {
-    title: `${s.title} on Chicago's North Shore | ${site.name}`,
-    description: s.summary,
-    alternates: { canonical: s.href },
-  };
+  return pageMeta({ title: `${s.title} | Anchor Landscapes`, description: describe(s.summary), path: s.href });
 }
 
 export default async function CategoryPage({ params }: PageProps<"/[category]">) {
@@ -45,8 +42,6 @@ export default async function CategoryPage({ params }: PageProps<"/[category]">)
         summary={s.summary}
         photo={s.photo}
         facts={[
-          { label: "Designed by", value: "Anchor" },
-          { label: "Built by", value: "Anchor" },
           { label: "Region", value: site.region },
           { label: "Services", value: s.subServices.length ? `${s.subServices.length + 1} pages` : "Design and build" },
         ]}
@@ -118,6 +113,18 @@ export default async function CategoryPage({ params }: PageProps<"/[category]">)
       <Towns towns={towns} heading={`${s.title} across the North Shore.`} />
       <FaqSection faqs={d.faqs} heading={`${s.title} questions.`} />
       <CtaBand />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: s.title,
+          description: s.summary,
+          url: `${site.url}${s.href}`,
+          provider: { "@id": businessId },
+          areaServed: towns.map((t) => ({ "@type": "City", name: `${t.name}, IL` })),
+        })}
+      />
     </>
   );
 }

@@ -33,6 +33,18 @@ async function db() {
   return getPayload({ config });
 }
 
+/** Run a CMS read; if the database is unreachable, log it and serve the defaults rather than a 500. */
+async function safely<T>(label: string, read: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await read();
+  } catch (e) {
+    console.error(`[cms] ${label} failed; serving defaults`, e);
+    // Cache the fallback only briefly so real content returns as soon as the database does.
+    cacheLife("seconds");
+    return fallback;
+  }
+}
+
 type Media = { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number | null | undefined;
 
 function photo(m: Media): SitePhoto | undefined {
@@ -58,6 +70,11 @@ async function loadServices(): Promise<CmsServices> {
   const fallback = { categories: defaultServices, details: defaultCategoryDetails, pages: defaultServiceDetails };
   if (!hasDb) return fallback;
 
+  return safely("services", () => readServices(), fallback);
+}
+
+async function readServices(): Promise<CmsServices> {
+  const fallback = { categories: defaultServices, details: defaultCategoryDetails, pages: defaultServiceDetails };
   const payload = await db();
   const [cats, pages] = await Promise.all([
     payload.find({ collection: "service-categories", sort: "order", limit: 50, depth: 1 }),
@@ -118,6 +135,10 @@ export async function getTowns(): Promise<TownDetail[]> {
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!hasDb) return defaultTowns;
+  return safely("towns", readTowns, defaultTowns);
+}
+
+async function readTowns(): Promise<TownDetail[]> {
   const { docs } = await (await db()).find({ collection: "towns", sort: "name", limit: 100, depth: 1 });
   if (docs.length === 0) return defaultTowns;
   return docs.map((t) => ({
@@ -140,6 +161,10 @@ export async function getTestimonials(): Promise<Testimonial[]> {
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!hasDb) return defaultTestimonials;
+  return safely("testimonials", readTestimonials, defaultTestimonials);
+}
+
+async function readTestimonials(): Promise<Testimonial[]> {
   const { docs } = await (await db()).find({ collection: "testimonials", where: { verified: { equals: true } }, limit: 50 });
   return docs.map((t) => ({ quote: t.quote, name: t.name, town: t.town ?? undefined }));
 }
@@ -149,6 +174,10 @@ export async function getProjects(): Promise<ProjectSummary[]> {
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!hasDb) return defaultProjects;
+  return safely("projects", readProjects, defaultProjects);
+}
+
+async function readProjects(): Promise<ProjectSummary[]> {
   const { docs } = await (await db()).find({
     collection: "projects",
     where: { _status: { equals: "published" } },
@@ -220,6 +249,10 @@ export async function getHome(): Promise<HomeContent> {
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!hasDb) return defaultHome;
+  return safely("home page", readHome, defaultHome);
+}
+
+async function readHome(): Promise<HomeContent> {
   const h = await (await db()).findGlobal({ slug: "home-page", depth: 1 });
   if (!h?.headline) return defaultHome;
   const process = titleBodies(h.processSteps);

@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { PageHero } from "@/components/page/page-hero";
 import { CtaBand } from "@/components/page/cta-band";
 import { ProcessScroller } from "@/components/process/process-scroller";
 import { ProcessList } from "@/components/process/process-list";
 import { stepPhotos } from "@/components/home/process-stack";
 import { FaqSection } from "@/components/home/towns-and-faq";
-import { processDetail, site } from "@/lib/content/site";
+import { processDetail } from "@/lib/content/site";
 import { getHome } from "@/lib/cms";
 
-export const metadata: Metadata = {
-  title: `Our Process: From Drawing to Built | ${site.name}`,
-  description: "How an Anchor Landscapes project runs: consultation, design, proposal, build and final walkthrough, with one team throughout.",
-  alternates: { canonical: "/process" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Our Process | Anchor Landscapes",
+  description: "How an Anchor Landscapes project runs: consultation, design, proposal, build and final walkthrough, with one team from start to finish.",
+  path: "/process",
+});
 
 export default async function ProcessPage() {
   const home = await getHome();

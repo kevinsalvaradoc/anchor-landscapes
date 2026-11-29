@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { describe, pageMeta, jsonLd, businessId } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page/page-hero";
 import { RowLink } from "@/components/kit/row-link";
@@ -20,11 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[category]/[servi
   const { category, service } = await params;
   const s = await getServicePage(category, service);
   if (!s) return {};
-  return {
-    title: `${s.title} | North Shore, IL | ${site.name}`,
-    description: s.summary,
-    alternates: { canonical: `/${category}/${service}` },
-  };
+  return pageMeta({ title: `${s.title} | Anchor Landscapes`, description: describe(s.summary), path: `/${category}/${service}` });
 }
 
 /** Resolve "category/slug" or "category" to a link target. */
@@ -47,13 +45,13 @@ export default async function ServicePage({ params }: PageProps<"/[category]/[se
 
   const related = s.related.map((r) => relatedLink(r, services, pages)).filter((x): x is { title: string; href: string } => x !== null);
 
-  const jsonLd = {
+  const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
     name: s.title,
     description: s.summary,
     serviceType: parent.title,
-    provider: { "@type": "LocalBusiness", name: site.name, telephone: site.phone.display, url: site.url },
+    provider: { "@id": businessId },
     areaServed: towns.map((t) => ({ "@type": "City", name: `${t.name}, IL` })),
   };
 
@@ -70,8 +68,6 @@ export default async function ServicePage({ params }: PageProps<"/[category]/[se
         photo={parent.photo}
         facts={[
           { label: "Category", value: parent.title },
-          { label: "Designed by", value: "Anchor" },
-          { label: "Built by", value: "Anchor" },
           { label: "Region", value: site.region },
         ]}
       />
@@ -139,9 +135,24 @@ export default async function ServicePage({ params }: PageProps<"/[category]/[se
         </section>
       )}
 
+      <section aria-labelledby="towns-heading" className="mx-auto max-w-[1440px] px-4 pt-24 md:px-8">
+        <h2 id="towns-heading" className="mb-5 text-sm font-medium text-dim">
+          {s.title} is available in
+        </h2>
+        <PopGroup className="flex flex-wrap gap-2">
+          {towns.map((t) => (
+            <li key={t.slug}>
+              <Link href={`/service-areas/${t.slug}`} className="inline-flex min-h-11 items-center border border-fg/25 px-4 text-[15px] text-fg transition-colors hover:border-fg/70">
+                {t.name}
+              </Link>
+            </li>
+          ))}
+        </PopGroup>
+      </section>
+
       <FaqSection faqs={s.faqs} heading={`${s.title} questions.`} />
       <CtaBand />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
     </>
   );
 }

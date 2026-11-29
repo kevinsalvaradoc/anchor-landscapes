@@ -8,7 +8,7 @@ export const Media: CollectionConfig = {
   admin: { group: "Content", description: "Project photos, design drawings and page images." },
   access: { read: anyone, create: signedIn, update: signedIn, delete: signedIn },
   upload: {
-    mimeTypes: ["image/*"],
+    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic", "image/heif"],
     imageSizes: [
       { name: "card", width: 900 },
       { name: "wide", width: 1920 },

@@ -1,9 +1,12 @@
-import type { CollectionConfig } from "payload";
+import type { Access, CollectionConfig } from "payload";
 import { anyone, signedIn } from "../access";
 import { revalidateAfterChange, revalidateAfterDelete } from "../hooks";
 import { faqsField, paragraphsField, seoField, slugField, textList, titleBodyList } from "../fields";
 
 const contentAccess = { read: anyone, create: signedIn, update: signedIn, delete: signedIn };
+// Visitors (and the public REST API) only see what the site shows.
+const publishedOnly: Access = ({ req }) => (req.user ? true : { _status: { equals: "published" } });
+const verifiedOnly: Access = ({ req }) => (req.user ? true : { verified: { equals: true } });
 const contentHooks = { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] };
 
 export const ServiceCategories: CollectionConfig = {
@@ -85,7 +88,7 @@ export const Towns: CollectionConfig = {
 export const Testimonials: CollectionConfig = {
   slug: "testimonials",
   admin: { useAsTitle: "name", group: "Content", defaultColumns: ["name", "town", "verified"] },
-  access: contentAccess,
+  access: { ...contentAccess, read: verifiedOnly },
   hooks: contentHooks,
   fields: [
     { name: "quote", type: "textarea", required: true },
@@ -106,7 +109,7 @@ export const Projects: CollectionConfig = {
   slug: "projects",
   admin: { useAsTitle: "title", group: "Content", defaultColumns: ["title", "town", "featured", "_status"] },
   versions: { drafts: true },
-  access: contentAccess,
+  access: { ...contentAccess, read: publishedOnly },
   hooks: contentHooks,
   fields: [
     { name: "title", type: "text", required: true },

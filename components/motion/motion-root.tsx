@@ -16,6 +16,15 @@ export function MotionRoot() {
   const pathname = usePathname();
 
   useEffect(() => {
+    // Tell the boot script the motion layer is alive (see app/(site)/layout.tsx).
+    document.documentElement.classList.add("motion-ready");
+    // First landing page and campaign of the visit, for the consultation form.
+    try {
+      if (!sessionStorage.getItem("anchor-landing")) {
+        sessionStorage.setItem("anchor-landing", window.location.pathname);
+        sessionStorage.setItem("anchor-landing-query", window.location.search.slice(1));
+      }
+    } catch {}
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const emit = (scroll: number, direction: number) =>
       window.dispatchEvent(new CustomEvent<SiteScrollDetail>("site:scroll", { detail: { scroll, direction: Math.sign(direction) as 1 | -1 | 0 } }));
@@ -42,6 +51,7 @@ export function MotionRoot() {
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
 
     return () => {
+      (window as unknown as { __lenis?: Lenis }).__lenis = undefined;
       window.clearTimeout(idle);
       root.classList.remove("is-scrolling");
       gsap.ticker.remove(tick);

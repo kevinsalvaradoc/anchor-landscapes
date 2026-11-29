@@ -235,12 +235,18 @@ export function KineticMarquee({ children, speed = 60 }: { children: ReactNode; 
         });
         const pause = () => gsap.to(loop, { timeScale: 0, duration: 0.6, overwrite: true });
         const resume = () => gsap.to(loop, { timeScale: dir, duration: 0.6, overwrite: true });
-        ref.current!.addEventListener("pointerenter", pause);
-        ref.current!.addEventListener("pointerleave", resume);
+        const el = ref.current!;
+        // Pauses for hover and for keyboard focus (a moving link can't be read or tabbed to).
+        el.addEventListener("pointerenter", pause);
+        el.addEventListener("pointerleave", resume);
+        el.addEventListener("focusin", pause);
+        el.addEventListener("focusout", resume);
         return () => {
           st.kill();
-          ref.current?.removeEventListener("pointerenter", pause);
-          ref.current?.removeEventListener("pointerleave", resume);
+          el.removeEventListener("pointerenter", pause);
+          el.removeEventListener("pointerleave", resume);
+          el.removeEventListener("focusin", pause);
+          el.removeEventListener("focusout", resume);
         };
       });
       return () => mm.revert();
@@ -248,8 +254,8 @@ export function KineticMarquee({ children, speed = 60 }: { children: ReactNode; 
     { scope: ref },
   );
   return (
-    <div ref={ref} className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-      <div className="flex w-max will-change-transform">{children}</div>
+    <div ref={ref} className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] motion-reduce:[mask-image:none]">
+      <div className="flex w-max will-change-transform motion-reduce:w-full">{children}</div>
     </div>
   );
 }

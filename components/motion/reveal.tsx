@@ -12,17 +12,19 @@ type SplitProps = {
   on?: "load" | "scroll";
   /** "lines" (default) rises line by line; "chars" rises letter by letter within each masked line. */
   by?: "lines" | "chars";
+  /** Load-time entrances on phones cost first paint; with desktopOnly, phones show the text immediately. */
+  desktopOnly?: boolean;
   delay?: number;
 };
 
 /** Headline that rises from behind a mask, by line or by letter. */
-export function SplitReveal({ as: Tag = "h2", children, className, id, on = "scroll", by = "lines", delay = 0 }: SplitProps) {
+export function SplitReveal({ as: Tag = "h2", children, className, id, on = "scroll", by = "lines", delay = 0, desktopOnly = false }: SplitProps) {
   const ref = useRef<HTMLElement>(null);
   useGSAP(
     () => {
       const el = ref.current!;
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
+      mm.add(desktopOnly ? `${MOTION_OK} and (min-width: 768px)` : MOTION_OK, () => {
         const split = SplitText.create(el, {
           type: by === "chars" ? "lines,words,chars" : "lines",
           mask: "lines",
@@ -56,7 +58,7 @@ export function SplitReveal({ as: Tag = "h2", children, className, id, on = "scr
     { scope: ref },
   );
   return (
-    <Tag ref={ref} id={id} data-split="" className={className}>
+    <Tag ref={ref} id={id} {...(desktopOnly ? { "data-split-lg": "" } : { "data-split": "" })} className={className}>
       {children}
     </Tag>
   );
@@ -69,7 +71,7 @@ export function WordmarkRise({ children, className }: { children: ReactNode; cla
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        const split = SplitText.create(ref.current!, { type: "words,chars", mask: "chars" });
+        const split = SplitText.create(ref.current!, { type: "words,chars", mask: "chars", aria: "none" });
         gsap.from(split.chars, {
           yPercent: 100,
           ease: "none",
@@ -89,18 +91,22 @@ export function WordmarkRise({ children, className }: { children: ReactNode; cla
   );
 }
 
-/** Paragraph whose words brighten as it scrolls through the viewport. */
+/**
+ * Paragraph whose words brighten as it scrolls through the viewport. Words
+ * start at a readable dim colour (3:1, large text) rather than near-invisible,
+ * and screen readers get the plain sentence instead of split words.
+ */
 export function ScrubWords({ children, className }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        const split = SplitText.create(ref.current!, { type: "words", wordsClass: "scrub-word" });
+        const split = SplitText.create(ref.current!, { type: "words", wordsClass: "scrub-word", aria: "none" });
         gsap.fromTo(
           split.words,
-          { opacity: 0.16 },
-          { opacity: 1, ease: "none", stagger: 0.04, scrollTrigger: { trigger: ref.current, start: "top 78%", end: "bottom 45%", scrub: 0.6 } },
+          { color: "#6f7884" },
+          { color: "#eef0ec", ease: "none", stagger: 0.04, scrollTrigger: { trigger: ref.current, start: "top 78%", end: "bottom 45%", scrub: 0.6 } },
         );
         return () => split.revert();
       });
@@ -109,13 +115,16 @@ export function ScrubWords({ children, className }: { children: ReactNode; class
     { scope: ref },
   );
   return (
-    <p ref={ref} className={className}>
-      {children}
+    <p className={className}>
+      <span className="sr-only">{children}</span>
+      <span ref={ref} aria-hidden>
+        {children}
+      </span>
     </p>
   );
 }
 
-type FadeProps = { as?: ElementType; children: ReactNode; className?: string; group?: boolean; delay?: number; y?: number };
+type FadeProps = { as?: ElementType; children: ReactNode; className?: string; group?: boolean; delay?: number; y?: number; desktopOnly?: boolean };
 
 /**
  * Element rising into place on enter. With `group`, each child reveals as it
@@ -123,13 +132,13 @@ type FadeProps = { as?: ElementType; children: ReactNode; className?: string; gr
  * enter at the same moment, so long lists unfold as you scroll instead of
  * landing all at once.
  */
-export function Fade({ as: Tag = "div", children, className, group = false, delay = 0, y = 28 }: FadeProps) {
+export function Fade({ as: Tag = "div", children, className, group = false, delay = 0, y = 28, desktopOnly = false }: FadeProps) {
   const ref = useRef<HTMLElement>(null);
   useGSAP(
     () => {
       const el = ref.current!;
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
+      mm.add(desktopOnly ? `${MOTION_OK} and (min-width: 768px)` : MOTION_OK, () => {
         if (!group) {
           gsap.fromTo(el, { autoAlpha: 0, y }, { autoAlpha: 1, y: 0, duration: 1, ease: EASE, delay, scrollTrigger: { trigger: el, start: "top 88%", once: true } });
           return;
@@ -148,7 +157,11 @@ export function Fade({ as: Tag = "div", children, className, group = false, dela
     { scope: ref },
   );
   return (
-    <Tag ref={ref} className={className} {...(group ? { "data-fade-group": "" } : { "data-fade": "" })}>
+    <Tag
+      ref={ref}
+      className={className}
+      {...(group ? { [desktopOnly ? "data-fade-group-lg" : "data-fade-group"]: "" } : { [desktopOnly ? "data-fade-lg" : "data-fade"]: "" })}
+    >
       {children}
     </Tag>
   );

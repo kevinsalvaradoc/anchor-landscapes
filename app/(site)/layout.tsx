@@ -1,26 +1,49 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "../globals.css";
 import { satoshi } from "@/lib/fonts";
 import { site } from "@/lib/content/site";
+import { getTowns } from "@/lib/cms";
+import { businessSchema, isIndexable, jsonLd } from "@/lib/seo";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { MobileActionBar } from "@/components/site/mobile-action-bar";
 import { MotionRoot } from "@/components/motion/motion-root";
+import { PhoneClickTracking } from "@/components/analytics/tracking";
+
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
+const adsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
+const trackingOn = process.env.VERCEL_ENV === "production" && Boolean(gaId);
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: "Anchor Landscapes | Landscape Design & Build, Chicago North Shore",
-  description:
-    "Anchor Landscapes designs and builds complete outdoor spaces on Chicago's North Shore, from the first drawing to the final stone.",
+  title: "Anchor Landscapes | Landscape Design & Build, North Shore",
+  description: "Anchor Landscapes designs and builds complete outdoor spaces on Chicago's North Shore, from the first drawing to the final stone.",
+  applicationName: site.name,
+  // Only the real production deployment is indexed; previews and local builds are not.
+  ...(isIndexable ? {} : { robots: { index: false, follow: false } }),
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0b121c",
+  colorScheme: "dark",
+};
+
+// Before first paint: enable motion start states (globals.css). If the motion
+// layer hasn't started within 4s (JS failed or blocked), drop them so no
+// content stays hidden.
+const bootScript =
+  "document.documentElement.classList.add('js');setTimeout(function(){var d=document.documentElement;if(!d.classList.contains('motion-ready'))d.classList.remove('js')},4000)";
+
 /** Root layout for the public site. The Payload admin has its own in app/(payload). */
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const towns = await getTowns();
   return (
     <html lang="en" className={`${satoshi.variable} antialiased`} suppressHydrationWarning>
       <head>
-        {/* Before first paint: enables the motion start states (globals.css). */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(businessSchema(towns))} />
       </head>
       <body className="min-h-dvh">
         <a
@@ -34,7 +57,19 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <MobileActionBar />
         <MotionRoot />
+        {trackingOn && (
+          <>
+            <GoogleAnalytics gaId={gaId!} />
+            {adsId && <AdsTag id={adsId} />}
+            <PhoneClickTracking />
+          </>
+        )}
       </body>
     </html>
   );
+}
+
+/** Google Ads tag on the same gtag as GA4 (loaded by GoogleAnalytics). */
+function AdsTag({ id }: { id: string }) {
+  return <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('config',${JSON.stringify(id)});` }} />;
 }

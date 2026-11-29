@@ -1,16 +1,25 @@
 import { SplitReveal } from "@/components/motion/reveal";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { ThankYouConversion } from "@/components/analytics/thank-you-conversion";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { site } from "@/lib/content/site";
 
 // Conversion page for Google Ads and GA4; kept out of search results.
-export const metadata: Metadata = {
-  title: `Thank you | ${site.name}`,
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Thank you | Anchor Landscapes",
+  description: "Your consultation request has been received.",
+  path: "/request-consultation/thank-you",
+  noindex: true,
+});
 
 export default function ThankYouPage() {
   return (
+    <>
+    <Suspense fallback={null}>
+      <ThankYouConversion />
+    </Suspense>
     <section className="mx-auto flex min-h-[80dvh] max-w-[1100px] flex-col justify-center gap-8 px-4 pt-32 pb-24 md:px-8">
       <span className="text-sm text-accent-fg">Request received</span>
       <SplitReveal as="h1" on="load" by="chars" delay={0.2} className="display max-w-[16ch] text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.03] text-fg">
@@ -31,5 +40,6 @@ export default function ThankYouPage() {
         </Link>
       </div>
     </section>
+    </>
   );
 }

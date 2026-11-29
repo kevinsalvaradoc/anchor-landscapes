@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/seo";
 import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { site } from "@/lib/content/site";
@@ -7,7 +8,7 @@ export type Crumb = { label: string; href: string };
 /** Visible breadcrumb trail plus BreadcrumbList structured data. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const all = [{ label: "Home", href: "/" }, ...items];
-  const jsonLd = {
+  const schema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: all.map((c, i) => ({
@@ -26,12 +27,12 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
             {i === all.length - 1 ? (
               <span aria-current="page" className="text-fg">{c.label}</span>
             ) : (
-              <Link href={c.href} className="hover:text-fg">{c.label}</Link>
+              <Link href={c.href} className="inline-block py-2 hover:text-fg">{c.label}</Link>
             )}
           </li>
         ))}
       </ol>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
     </nav>
   );
 }

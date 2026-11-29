@@ -1,15 +1,16 @@
 import { Fade, SplitReveal } from "@/components/motion/reveal";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { PageHero } from "@/components/page/page-hero";
 import { CtaBand } from "@/components/page/cta-band";
 import { leadership, site } from "@/lib/content/site";
 
-export const metadata: Metadata = {
-  title: `About ${site.name}: Landscape Design & Build`,
+export const metadata: Metadata = pageMeta({
+  title: "About Us | Anchor Landscapes",
   description: "Anchor Landscapes is a landscape design and build company on Chicago's North Shore: one team from the first drawing to the finished yard.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 // Placeholder wording until Kevin supplies the company story.
 const principles = [

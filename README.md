@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Anchor Landscapes website
 
-## Getting Started
+Marketing and lead site for Anchor Landscapes (landscape design and build, Chicago's North Shore).
 
-First, run the development server:
+- **Next.js 16** (App Router, Cache Components), React 19, Tailwind v4, shadcn on Base UI
+- **Payload CMS 3** at `/admin` (Postgres: Neon in production, Docker locally; photos in Vercel Blob)
+- **Motion**: GSAP (ScrollTrigger, SplitText) on Lenis, `components/motion/`
+- **Leads**: consultation form → Payload `leads` collection → Resend emails
+
+Package manager: **bun**. Project rules for contributors and AI agents: `CLAUDE.md`. Product facts: `PRODUCT.md`. Build plan: `docs/PLAN.md`.
+
+## Local setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+cp .env.example .env.local        # fill PAYLOAD_SECRET (openssl rand -hex 32)
+docker compose up -d              # Postgres on :54330
+bun run content:seed              # load services, towns and home page into the CMS
+bun dev                           # http://localhost:3000, admin at /admin
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `DATABASE_URI` the site still runs, from the defaults in `lib/content/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Content changes (developers)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Changing a content shape means updating the Payload fields (`payload/`), the mapper in `lib/cms.ts`, the defaults in `lib/content/` and `scripts/seed-content.ts`, then:
 
-## Learn More
+```bash
+bun run generate                  # Payload types + admin import map
+bun run migrate:create <name>     # commit the migration
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying (Vercel)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The build command is `bun run vercel-build` (`scripts/vercel-build.sh`): on production it runs the committed migrations and creates the first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD` if none exists, then builds.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Before launch:
 
-## Deploy on Vercel
+1. Set every variable in `.env.example` on Vercel (Production and Preview). `NEXT_PUBLIC_SITE_URL` must be the real domain in both.
+2. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first production deploy, so nobody else can claim `/admin`.
+3. Point DNS for anchorlandscapes.com at Vercel (keep the existing MX/email records).
+4. Submit `https://anchorlandscapes.com/sitemap.xml` in Search Console and check the old WordPress redirects (`next.config.ts`).
+5. Replace placeholder copy and the Unsplash placeholder photos (`public/images/placeholder/SOURCES.md`) with Kevin's wording and real project photos.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Checks
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+bun run lint
+bunx tsc --noEmit
+bun run build && bunx next start   # production build locally
+```

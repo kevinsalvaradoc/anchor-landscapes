@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/page/page-hero";
 import { CtaBand } from "@/components/page/cta-band";
 import { ImageReveal } from "@/components/motion/media";
-import { site } from "@/lib/content/site";
+
 import { getServices } from "@/lib/cms";
 
-export const metadata: Metadata = {
-  title: `Landscape Design & Build Services | ${site.name}`,
+export const metadata: Metadata = pageMeta({
+  title: "Landscape Design & Build Services | Anchor Landscapes",
   description: "Landscape design and build, hardscaping, planting, fencing, decks, pergolas and outdoor kitchens on Chicago's North Shore.",
-  alternates: { canonical: "/services" },
-};
+  path: "/services",
+});
 
 export default async function ServicesPage() {
   const services = await getServices();
