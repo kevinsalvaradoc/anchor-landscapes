@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local consultation requests saved in development
+.leads/
+!.env.example
+# Payload local uploads
+/media

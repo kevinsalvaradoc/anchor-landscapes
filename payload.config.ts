@@ -1,0 +1,81 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { postgresAdapter } from "@payloadcms/db-postgres";
+import { resendAdapter } from "@payloadcms/email-resend";
+import { importExportPlugin } from "@payloadcms/plugin-import-export";
+import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
+import { buildConfig } from "payload";
+import sharp from "sharp";
+
+import { Leads } from "./payload/collections/leads";
+import { Media } from "./payload/collections/media";
+import { Projects, ServiceCategories, ServicePages, Testimonials, Towns } from "./payload/collections/content";
+import { Users } from "./payload/collections/users";
+import { globals } from "./payload/globals";
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/*
+ * Payload CMS: Anchor's editor at /admin. Content and leads live in Anchor's
+ * own Postgres database (Neon in production, docker-compose locally).
+ * serverURL is also Payload's CSRF allowlist, so previews use their own URL.
+ */
+const previewHost =
+  process.env.VERCEL_ENV === "preview" ? process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL : undefined;
+const serverURL = previewHost ? `https://${previewHost}` : process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+
+export default buildConfig({
+  serverURL,
+  csrf: [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+    .filter((h): h is string => Boolean(h) && process.env.VERCEL_ENV === "preview")
+    .map((h) => `https://${h}`),
+  secret: process.env.PAYLOAD_SECRET ?? "",
+  admin: {
+    user: Users.slug,
+    theme: "light",
+    meta: { titleSuffix: " | Anchor Admin", icons: [{ rel: "icon", type: "image/png", url: "/brand/anchor-mark.png" }] },
+    components: {
+      graphics: { Logo: "/payload/admin/graphics#Logo", Icon: "/payload/admin/graphics#Icon" },
+      beforeDashboard: ["/payload/admin/welcome#Welcome"],
+    },
+    importMap: { baseDir: dirname },
+  },
+  // Leads first: it's what the team opens most
+  collections: [Leads, ServiceCategories, ServicePages, Projects, Towns, Testimonials, Media, Users],
+  globals,
+  editor: lexicalEditor(),
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || "" },
+    migrationDir: path.resolve(dirname, "payload/migrations"),
+    // Dev pushes schema changes; production runs committed migrations
+    push: process.env.NODE_ENV !== "production",
+  }),
+  // Password resets and admin invites. Without a key, Payload logs emails to the console.
+  ...(process.env.RESEND_API_KEY
+    ? {
+        email: resendAdapter({
+          defaultFromAddress: process.env.LEAD_FROM_ADDRESS ?? "website@anchorlandscapes.com",
+          defaultFromName: "Anchor Landscapes",
+          apiKey: process.env.RESEND_API_KEY,
+        }),
+      }
+    : {}),
+  plugins: [
+    // CSV export of consultation requests from the list view (no import)
+    importExportPlugin({
+      collections: [{ slug: "leads", export: { disableJobsQueue: true, disableSave: true, format: "csv" }, import: false }],
+    }),
+    // Photos in Vercel Blob in production; ./media locally
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      alwaysInsertFields: true,
+      collections: { media: { disablePayloadAccessControl: true } },
+      token: process.env.BLOB_READ_WRITE_TOKEN ?? "",
+    }),
+  ],
+  graphQL: { disable: true },
+  sharp,
+  typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
+  telemetry: false,
+});

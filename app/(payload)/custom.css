@@ -1,0 +1,36 @@
+/* Anchor admin theme: Payload's UI with the site's navy ink as the action colour. */
+:root {
+  --anchor-ink: #0d1623;
+  --anchor-leaf: #4f7d2a;
+}
+.btn--style-primary {
+  background-color: var(--anchor-ink);
+  color: #fff;
+}
+.btn--style-primary:hover,
+.btn--style-primary:focus-visible {
+  background-color: var(--anchor-leaf);
+}
+.anchor-admin-logo {
+  display: block;
+  width: min(240px, 60vw);
+  height: auto;
+}
+.anchor-admin-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.anchor-admin-welcome {
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--theme-elevation-150);
+}
+.anchor-admin-welcome h2 {
+  margin: 0 0 8px;
+}
+.anchor-admin-welcome p {
+  margin: 0;
+  max-width: 70ch;
+}

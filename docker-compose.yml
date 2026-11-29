@@ -1,0 +1,17 @@
+# Local development database only. Production and previews use Neon.
+#   docker compose up -d
+#   DATABASE_URI=postgres://anchor:anchor@localhost:54330/anchor
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: anchor
+      POSTGRES_PASSWORD: anchor
+      POSTGRES_DB: anchor
+    ports:
+      - "54330:5432"
+    volumes:
+      - anchor-db:/var/lib/postgresql/data
+volumes:
+  anchor-db:

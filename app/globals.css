@@ -1,26 +1,269 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "lenis/dist/lenis.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  Anchor Landscapes: dark premium, minimal.
+  Deep navy canvas from the logo, off-white type, leaf green as the single
+  action colour. Satoshi throughout. Shape rule: square corners everywhere
+  (buttons, chips, photos, panels); rules are hairlines.
+*/
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-satoshi);
+  --font-heading: var(--font-satoshi);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* World tokens */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-on-accent: var(--on-accent);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --canvas: oklch(0.17 0.022 255); /* deep navy canvas, from the logo ink */
+  --surface: oklch(0.205 0.024 255); /* panels, footer */
+  --raised: oklch(0.245 0.024 255); /* inputs, hover fills */
+  --fg: oklch(0.95 0.006 120); /* off-white type */
+  --dim: oklch(0.74 0.014 240); /* secondary type, AA on canvas */
+  --line: oklch(0.95 0.006 120 / 0.12); /* hairlines */
+  --accent: oklch(0.74 0.13 128); /* logo leaf green: the one action colour */
+  --accent-fg: oklch(0.8 0.12 128); /* green text on navy */
+  --on-accent: oklch(0.17 0.022 255);
+
+  --background: var(--canvas);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --popover: var(--surface);
+  --popover-foreground: var(--fg);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--raised);
+  --secondary-foreground: var(--fg);
+  --muted: var(--raised);
+  --muted-foreground: var(--dim);
+  --accent-foreground: var(--on-accent);
+  --destructive: oklch(0.7 0.17 25);
+  --border: var(--line);
+  --input: oklch(0.95 0.006 120 / 0.2);
+  --ring: var(--accent);
+  --radius: 0rem;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: oklch(0.95 0.006 120 / 0.25) var(--canvas);
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  a {
+    text-underline-offset: 0.24em;
+    text-decoration-thickness: 1px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Small uppercase label, used sparingly (one per few sections). */
+@utility lettering {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display voice: Satoshi at weight 500 with tight tracking. */
+@utility display {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+/* ---------- Motion ----------
+   GSAP + ScrollTrigger + SplitText, driven by Lenis (components/motion).
+   Start states apply only under html.js (set before first paint) and only
+   when motion is allowed, so without JS or with reduced motion everything is
+   simply visible and nothing flashes. Composite-only properties. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-split],
+  .js [data-fade],
+  .js [data-fade-group] > *,
+  .js .site-header [data-intro] {
+    visibility: hidden;
+  }
+  .js [data-draw] {
+    transform: scaleX(0);
+  }
+}
+
+/* Hero curtain: exists only when it will animate (JS on, motion allowed). */
+.hero-curtain {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero-curtain {
+    display: block;
+  }
+}
+
+/* Button label roll: the label slides up and its copy follows from below. */
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.roll > span {
+  grid-area: 1 / 1;
+  transition: transform 450ms var(--ease-out-strong);
+}
+.roll > span + span {
+  transform: translate3d(0, 110%, 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .roll > span:first-child {
+    transform: translate3d(0, -110%, 0);
+  }
+  .group:hover .roll > span + span {
+    transform: none;
+  }
+}
+
+/* Link underline that draws in from the left on hover. */
+.draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 450ms var(--ease-out-strong), color 150ms ease;
+  padding-bottom: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .draw:hover,
+  .group:hover .draw {
+    background-size: 100% 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll > span,
+  .draw {
+    transition: none;
+  }
+}
+
+/* Header: transparent over the hero, solid once scrolled, tucks away while reading. */
+.site-header {
+  transition:
+    transform 420ms var(--ease-out-strong),
+    background-color 300ms ease,
+    border-color 300ms ease;
+}
+.site-header[data-hidden="true"] {
+  transform: translate3d(0, -100%, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}
+
+/* FAQ: native <details>, smooth height where supported. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details.faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 320ms var(--ease-out-strong),
+      content-visibility 320ms allow-discrete;
+  }
+  details.faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* SplitText line masks: room for descenders (g, p, y) inside the clip. */
+.split-line {
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* Pause hover effects while the page is scrolling (set by MotionRoot). */
+html.is-scrolling main {
+  pointer-events: none;
+}
+
+/* Process page: the pinned walkthrough needs JS, motion and a wide screen;
+   everywhere else the stacked list shows. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .js .process-scroller {
+    display: block;
+  }
+  .js .process-list {
+    display: none;
+  }
+  .js [data-step-panel]:not(:first-child) {
+    visibility: hidden;
+  }
 }
