@@ -25,7 +25,7 @@ export default function PrivacyPage() {
   return (
     <article className="mx-auto flex max-w-[860px] flex-col gap-10 px-4 pt-32 pb-24 md:px-8 md:pt-40 md:pb-32">
       <Breadcrumbs items={[{ label: "Privacy Policy", href: "/privacy-policy" }]} />
-      <SplitReveal as="h1" on="load" className="display text-[clamp(2.4rem,4.6vw,3.75rem)] leading-[1.05] text-fg">Privacy Policy</SplitReveal>
+      <SplitReveal as="h1" on="load" className="display text-[clamp(2.4rem,4.6vw,3.75rem)] leading-[1.05]">Privacy Policy</SplitReveal>
       {sections.map((s) => (
         <Fade as="section" key={s.h} className="flex flex-col gap-3 border-t border-line pt-6">
           <h2 className="text-xl font-medium text-fg">{s.h}</h2>

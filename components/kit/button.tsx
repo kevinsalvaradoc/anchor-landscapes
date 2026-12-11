@@ -8,7 +8,7 @@ const base =
   "group inline-flex h-12 items-center justify-center gap-3 whitespace-nowrap px-6 text-[15px] font-medium transition-[background-color,color,border-color,transform] duration-200 ease-[var(--ease-out-strong)] active:scale-[0.98]";
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-on-accent hover:bg-accent-fg",
-  ghost: "border border-fg/25 text-fg hover:border-fg/70 hover:bg-fg/5",
+  ghost: "border border-fg/40 text-fg hover:border-fg hover:bg-fg/5",
   light: "bg-fg text-canvas hover:bg-fg/85",
 };
 
@@ -16,14 +16,9 @@ export function buttonClass(variant: Variant = "primary", className = "") {
   return `${base} ${variants[variant]} ${className}`;
 }
 
-/** Label that rolls up on hover (a copy slides in from below). */
+/** Button label. The hover roll was retired with the calmer motion of the 5 Dec brief. */
 export function Roll({ children }: { children: ReactNode }) {
-  return (
-    <span className="roll">
-      <span>{children}</span>
-      <span aria-hidden>{children}</span>
-    </span>
-  );
+  return <span>{children}</span>;
 }
 
 type ButtonLinkProps = Omit<ComponentProps<typeof Link>, "className"> & {
@@ -54,7 +49,7 @@ export function ButtonAnchor({ variant = "ghost", className = "", children, ...p
 
 /** Quiet text link: underline draws in and the arrow nudges on hover. */
 export function TextLink({ href, children, className = "", external }: { href: string; children: ReactNode; className?: string; external?: boolean }) {
-  const cls = `group inline-flex items-center gap-1.5 text-[15px] font-medium text-fg transition-colors duration-150 hover:text-accent-fg ${className}`;
+  const cls = `group inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-fg transition-colors duration-150 hover:text-accent-fg ${className}`;
   const inner = (
     <>
       <span className="draw">{children}</span>

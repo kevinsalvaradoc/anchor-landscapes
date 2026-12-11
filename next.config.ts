@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   // no trailing slash: Next strips it first. permanent = 308 (treated as 301).
   async redirects() {
     return [
+      // Final revisions (10 Dec 2026): deck page renamed and broadened
+      { source: "/decks-porches/composite-deck-installation", destination: "/decks-porches/deck-installation", permanent: true },
       { source: "/build", destination: "/landscape-design-build", permanent: true },
       { source: "/maintain", destination: "/services", permanent: true },
       { source: "/snow-ice-management", destination: "https://alvaradosnowremoval.com", permanent: true },
@@ -38,6 +40,11 @@ const nextConfig: NextConfig = {
       { source: "/seperate-section", destination: "/", permanent: true },
       { source: "/test", destination: "/", permanent: true },
       { source: "/elementskit_content/:path*", destination: "/", permanent: true },
+      { source: "/elementskit-content/:path*", destination: "/", permanent: true },
+      // Common guesses for pages the old site never had
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/contact", destination: "/request-consultation", permanent: true },
+      { source: "/blog", destination: "/", permanent: false },
       { source: "/wpr_templates/:path*", destination: "/", permanent: true },
       { source: "/:wp(wp-.*)", destination: "/", permanent: true },
       { source: "/:wp(wp-.*)/:path*", destination: "/", permanent: true },

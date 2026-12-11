@@ -1,68 +1,98 @@
-import Image from "next/image";
 import Link from "next/link";
-import { nav, site } from "@/lib/content/site";
-import { getServices, getTowns } from "@/lib/cms";
-import { Fade, WordmarkRise } from "@/components/motion/reveal";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { navFor, site } from "@/lib/content/site";
+import { getProjects, getServices } from "@/lib/cms";
+import { Fade } from "@/components/motion/reveal";
+import { Wordmark } from "./wordmark";
 
 async function CopyrightYear() {
   "use cache";
   return <>{new Date().getFullYear()}</>;
 }
 
+/** Forest footer (client homepage reference, 7 Dec 2026): wordmark, Explore, Our expertise, Get in touch. */
 export async function SiteFooter() {
-  const [services, towns] = await Promise.all([getServices(), getTowns()]);
-  const heading = "mb-5 text-sm font-medium text-dim";
-  const item = "draw inline-block py-1.5 text-[15px] text-fg/85 transition-colors duration-150 hover:text-fg";
+  const [services, projects] = await Promise.all([getServices(), getProjects()]);
+  const nav = navFor(projects.length > 0);
+  const expertise = ["landscape-design-build", "outdoor-kitchens-living", "hardscaping"]
+    .map((slug) => services.find((s) => s.slug === slug))
+    .filter((s) => s !== undefined);
+  const heading = "mb-4 text-xs font-semibold tracking-[0.14em] text-dim uppercase";
+  const item = "group inline-flex min-h-11 items-center text-[15px] text-fg transition-colors duration-150 hover:text-accent-fg lg:min-h-0 lg:py-1.5";
   return (
-    <footer className="border-t border-line bg-surface pb-28 lg:pb-0">
-      <div className="mx-auto max-w-[1440px] px-4 pt-20 md:px-8">
-        <Fade group className="grid gap-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div className="flex flex-col gap-6">
-            <Image src="/brand/anchor-logo-light.png" alt="Anchor Landscapes" width={1065} height={325} sizes="180px" className="h-10 w-auto self-start" />
-            <p className="max-w-[30ch] text-[15px] leading-relaxed text-dim">
-              Landscape design and build on Chicago&apos;s North Shore. One team, from the first drawing to the final stone.
-            </p>
-            <div className="flex flex-col gap-1.5 text-[15px]">
-              <a href={site.phone.href} className="tabular-nums text-fg hover:text-accent-fg">{site.phone.display}</a>
-              <a href={`mailto:${site.email}`} className="text-fg hover:text-accent-fg">{site.email}</a>
-            </div>
+    <footer className="theme-forest bg-surface pb-28 lg:pb-0">
+      <div className="mx-auto max-w-[1440px] px-4 pt-16 pb-12 md:px-8">
+        <Fade group className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="flex flex-col gap-5">
+            <Wordmark tone="light" className="h-12" />
+            <p className="max-w-[28ch] text-[15px] leading-relaxed text-dim">Landscape design &amp; construction for Chicago&apos;s North Shore.</p>
           </div>
           <div>
-            <h2 className={heading}>Services</h2>
-            <ul className="flex flex-col gap-0.5">
-              {services.map((s) => (
-                <li key={s.slug}><Link href={s.href} className={item}>{s.title}</Link></li>
+            <h2 className={heading}>Explore</h2>
+            <ul className="flex flex-col">
+              {nav.map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} className={item}>
+                    <span className="draw">{n.label === "About" ? "About Us" : n.label}</span>
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
           <div>
-            <h2 className={heading}>Service areas</h2>
-            <ul className="flex flex-col gap-0.5">
-              {towns.map((t) => (
-                <li key={t.slug}><Link href={`/service-areas/${t.slug}`} className={item}>{t.name}</Link></li>
+            <h2 className={heading}>Our expertise</h2>
+            <ul className="flex flex-col">
+              {expertise.map((s) => (
+                <li key={s.slug}>
+                  <Link href={s.href} className={item}>
+                    <span className="draw">{s.title}</span>
+                  </Link>
+                </li>
               ))}
+              <li>
+                <Link href="/services" className={item}>
+                  <span className="draw">All Services</span>
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
-            <h2 className={heading}>Company</h2>
-            <ul className="flex flex-col gap-0.5">
-              {nav.filter((n) => n.label !== "Services" && n.label !== "Service Areas").map((n) => (
-                <li key={n.href}><Link href={n.href} className={item}>{n.label}</Link></li>
-              ))}
-              <li><Link href={site.consultationHref} className={item}>Request a Consultation</Link></li>
-              <li><a href={site.snowUrl} target="_blank" rel="noopener" className={item}>Snow &amp; Ice<span className="sr-only"> (opens in a new tab)</span></a></li>
+            <h2 className={heading}>Get in touch</h2>
+            <ul className="flex flex-col">
+              <li>
+                <Link href={site.consultationHref} className={item}>
+                  <span className="draw">Request a Consultation</span>
+                </Link>
+              </li>
+              <li>
+                <a href={site.phone.href} className={`${item} tabular-nums`}>
+                  <span className="draw">{site.phone.display}</span>
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${site.email}`} className={item}>
+                  <span className="draw">{site.email}</span>
+                </a>
+              </li>
+              <li>
+                <a href={site.snowUrl} target="_blank" rel="noopener" className={`${item} gap-1`}>
+                  <span className="draw">Commercial Snow &amp; Ice</span>
+                  <CaretRight size={13} aria-hidden />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
             </ul>
           </div>
         </Fade>
-
-        <WordmarkRise className="mt-20 select-none whitespace-nowrap text-[clamp(2.5rem,10.4vw,10.5rem)] font-medium leading-[0.95] tracking-[-0.055em] text-fg/[0.07]">
-          Anchor Landscapes
-        </WordmarkRise>
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-6 text-[13px] text-dim md:flex-row md:justify-between md:px-8">
-          <span>&copy; <CopyrightYear /> Anchor Landscapes</span>
-          <Link href="/privacy-policy" className="hover:text-fg">Privacy Policy</Link>
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-1 px-4 py-5 text-[13px] text-dim md:flex-row md:items-center md:justify-between md:px-8">
+          <span>
+            &copy; <CopyrightYear /> Anchor Landscapes
+          </span>
+          <Link href="/privacy-policy" className="inline-flex min-h-11 items-center hover:text-fg md:min-h-6">
+            Privacy Policy
+          </Link>
         </div>
       </div>
     </footer>

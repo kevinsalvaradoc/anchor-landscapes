@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "../globals.css";
-import { satoshi } from "@/lib/fonts";
+import { fontVariables } from "@/lib/fonts";
 import { site } from "@/lib/content/site";
 import { getTowns } from "@/lib/cms";
 import { businessSchema, isIndexable, jsonLd } from "@/lib/seo";
@@ -40,7 +40,7 @@ const bootScript =
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const towns = await getTowns();
   return (
-    <html lang="en" className={`${satoshi.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${fontVariables} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(businessSchema(towns))} />

@@ -8,6 +8,8 @@ import {
   homeIntro as defaultIntro,
   homeFaqs as defaultFaqs,
   processSteps as defaultProcess,
+  trustPoints as defaultTrust,
+  whyAnchor as defaultWhy,
   projects as defaultProjects,
   services as defaultServices,
   testimonials as defaultTestimonials,
@@ -19,6 +21,7 @@ import {
 } from "@/lib/content/site";
 import { categoryDetails as defaultCategoryDetails, serviceDetails as defaultServiceDetails, type CategoryDetail, type ServiceDetail } from "@/lib/content/service-pages";
 import { townDetails as defaultTowns, type TownDetail } from "@/lib/content/towns";
+import { aboutDefaults, type AboutContent } from "@/lib/content/about";
 
 /*
  * Site content. With a database, everything comes from Payload (cached, tag
@@ -98,7 +101,7 @@ async function readServices(): Promise<CmsServices> {
   const details: Record<string, CategoryDetail> = Object.fromEntries(
     cats.docs.map((c) => [
       c.slug,
-      { slug: c.slug, intro: texts(c.intro), included: titleBodies(c.included), considerations: titleBodies(c.considerations), faqs: faqs(c.faqs) },
+      { slug: c.slug, intro: texts(c.intro), benefits: titleBodies(c.benefits), included: titleBodies(c.included), considerations: titleBodies(c.considerations), faqs: faqs(c.faqs) },
     ]),
   );
   const servicePages: ServiceDetail[] = pages.docs.map((p) => ({
@@ -107,6 +110,7 @@ async function readServices(): Promise<CmsServices> {
     title: p.title,
     summary: p.summary,
     intro: texts(p.intro),
+    benefits: titleBodies(p.benefits),
     scope: values(p.scope),
     materials: values(p.materials),
     costFactors: values(p.costFactors),
@@ -148,6 +152,7 @@ async function readTowns(): Promise<TownDetail[]> {
     intro: t.intro,
     notes: values(t.notes),
     localContent: t.localContent ?? undefined,
+    faqs: faqs(t.faqs),
     featured: (t.featuredServices ?? []).map(relSlug).filter((s): s is string => Boolean(s)),
   }));
 }
@@ -180,7 +185,8 @@ export async function getProjects(): Promise<ProjectSummary[]> {
 async function readProjects(): Promise<ProjectSummary[]> {
   const { docs } = await (await db()).find({
     collection: "projects",
-    where: { _status: { equals: "published" } },
+    // Published and with the homeowner's consent to publish (client brief).
+    where: { and: [{ _status: { equals: "published" } }, { consent: { equals: true } }] },
     sort: "-featured",
     limit: 100,
     depth: 2,
@@ -205,6 +211,10 @@ async function readProjects(): Promise<ProjectSummary[]> {
         completed: p.completed ?? undefined,
         duration: p.duration ?? undefined,
         scope: p.scope ?? undefined,
+        vision: p.vision ?? undefined,
+        approach: p.approach ?? undefined,
+        result: p.result ?? undefined,
+        investmentRange: p.investmentRange ?? undefined,
         materials: values(p.materials),
         challenges: p.challenges ?? undefined,
         story: texts(p.story),
@@ -226,6 +236,11 @@ export type HomeContent = {
   intro: string;
   built: SitePhoto;
   servicesHeading: string;
+  servicesIntro: string;
+  processIntro: string;
+  trust: { title: string; body: string }[];
+  whyHeading: string;
+  why: { title: string; body: string }[];
   processHeading: string;
   process: { title: string; body: string }[];
   faqs: Faq[];
@@ -238,8 +253,16 @@ const defaultHome: HomeContent = {
   sub: defaultHero.sub,
   intro: defaultIntro,
   built: defaultHero.built,
-  servicesHeading: "What we design and build.",
-  processHeading: "How a project runs.",
+  servicesHeading: "Complete outdoor transformations.",
+  servicesIntro: "Design, construction and the details that make an outdoor space feel like home.",
+  processIntro: "From the first conversation to your final walkthrough.",
+  trust: defaultTrust,
+  whyHeading: defaultWhy.heading,
+  why: defaultWhy.points,
+  processHeading: "A clear, collaborative process.",
+  // Kevin's closing line, as written in his 7 Dec homepage reference.
+  ctaHeading: "Let's create something beautiful.",
+  ctaBody: "Every exceptional outdoor space begins with a conversation.",
   process: defaultProcess,
   faqs: defaultFaqs,
 };
@@ -263,11 +286,57 @@ async function readHome(): Promise<HomeContent> {
     intro: h.intro || defaultHome.intro,
     built: photo(h.heroBuilt) ?? defaultHome.built,
     servicesHeading: h.servicesHeading || defaultHome.servicesHeading,
+    servicesIntro: h.servicesIntro || defaultHome.servicesIntro,
+    processIntro: h.processIntro || defaultHome.processIntro,
+    trust: titleBodies(h.trustPoints).length ? titleBodies(h.trustPoints) : defaultHome.trust,
+    whyHeading: h.whyHeading || defaultHome.whyHeading,
+    why: titleBodies(h.whyPoints).length ? titleBodies(h.whyPoints) : defaultHome.why,
     processHeading: h.processHeading || defaultHome.processHeading,
     process: process.length ? process : defaultHome.process,
     faqs: homeFaqs.length ? homeFaqs : defaultHome.faqs,
-    ctaHeading: h.ctaHeading ?? undefined,
-    ctaBody: h.ctaBody ?? undefined,
+    ctaHeading: h.ctaHeading || defaultHome.ctaHeading,
+    ctaBody: h.ctaBody || defaultHome.ctaBody,
+  };
+}
+
+/* ---------- About page ---------- */
+
+export async function getAbout(): Promise<AboutContent> {
+  "use cache";
+  cacheTag(CMS_TAG);
+  cacheLife("max");
+  if (!hasDb) return aboutDefaults;
+  return safely("about page", readAbout, aboutDefaults);
+}
+
+async function readAbout(): Promise<AboutContent> {
+  const a = await (await db()).findGlobal({ slug: "about-page", depth: 1 });
+  const d = aboutDefaults;
+  const story = texts(a?.story);
+  const bio = texts(a?.founderBio);
+  const timeline = (a?.timeline ?? []).map((t) => ({ period: t.period ?? "", title: t.title ?? "", body: t.body ?? "" }));
+  const companies = (a?.companies ?? []).map((c) => ({ name: c.name ?? "", body: c.body ?? "", photo: photo(c.photo) }));
+  const standards = titleBodies(a?.standards);
+  return {
+    heroHeading: a?.heroHeading || d.heroHeading,
+    heroIntro: a?.heroIntro || d.heroIntro,
+    heroPhoto: photo(a?.heroPhoto) ?? d.heroPhoto,
+    storyHeading: a?.storyHeading || d.storyHeading,
+    story: story.length ? story : d.story,
+    founderName: a?.founderName || d.founderName,
+    founderRole: a?.founderRole || d.founderRole,
+    founderTagline: a?.founderTagline || d.founderTagline,
+    founderBio: bio.length ? bio : d.founderBio,
+    founderPhoto: photo(a?.founderPhoto),
+    timelineHeading: a?.timelineHeading || d.timelineHeading,
+    timeline: timeline.length ? timeline : d.timeline,
+    backgroundHeading: a?.backgroundHeading || d.backgroundHeading,
+    backgroundIntro: a?.backgroundIntro || d.backgroundIntro,
+    companies: companies.length ? companies : d.companies,
+    standardsHeading: a?.standardsHeading || d.standardsHeading,
+    standards: standards.length ? standards : d.standards,
+    philosophy: a?.philosophy || d.philosophy,
+    ctaHeading: a?.ctaHeading || d.ctaHeading,
   };
 }
 

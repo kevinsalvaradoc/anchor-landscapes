@@ -13,11 +13,14 @@ export const site = {
 
 export const nav = [
   { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
-  { label: "Process", href: "/process" },
+  { label: "Our Work", href: "/projects" },
+  { label: "Our Process", href: "/process" },
   { label: "About", href: "/about" },
-  { label: "Service Areas", href: "/service-areas" },
+  { label: "Communities", href: "/service-areas" },
 ];
+
+/** Main menu without "Our Work" until real projects exist (client brief: no empty proof sections). */
+export const navFor = (hasProjects: boolean) => (hasProjects ? nav : nav.filter((n) => n.href !== "/projects"));
 
 export type SitePhoto = {
   src: string;
@@ -28,14 +31,16 @@ export type SitePhoto = {
   placeholder?: boolean;
 };
 
-/** Large statement under the hero. Placeholder wording until Kevin supplies his. */
+/** About section on the homepage (client homepage reference, 7 Dec 2026). */
+/** Final revisions (10 Dec 2026). */
 export const homeIntro =
-  "Anchor plans and builds complete outdoor spaces on Chicago's North Shore. One team takes your project from the first drawing to the final stone, so nothing gets lost between design and build.";
+  "We bring thoughtful design, quality craftsmanship and dedicated project management together under one team.";
 
 export const hero = {
-  // Placeholder headline until Kevin supplies the final wording.
-  headline: "Outdoor spaces, designed and built by one team.",
-  sub: "From the first plan to the final stone, one team on Chicago's North Shore.",
+  // Client brief, 5 Dec 2026.
+  // Client homepage reference, 7 Dec 2026.
+  headline: "Exceptional Outdoor Living. Thoughtfully Designed.",
+  sub: "From beautiful garden retreats to complete outdoor transformations, we create spaces inspired by your home and the way you live.",
   plan: {
     src: "/images/placeholder/hero-plan.webp",
     alt: "Pencil drawing of a pergola over a backyard deck with dining table and planters",
@@ -43,11 +48,12 @@ export const hero = {
     height: 1600,
     placeholder: true,
   } satisfies SitePhoto,
+  // Client-supplied illustration (10 Dec 2026); never presented as an Anchor project.
   built: {
-    src: "/images/placeholder/hero-built.webp",
-    alt: "Pergola over a backyard deck with an outdoor dining table, planters and a lawn",
-    width: 2400,
-    height: 1600,
+    src: "/images/supplied/pergola-pool-terrace-fireplace.webp",
+    alt: "Stone terrace at golden hour with a timber pergola, outdoor fireplace, lounge seating and a pool",
+    width: 1672,
+    height: 941,
     placeholder: true,
   } satisfies SitePhoto,
 };
@@ -75,30 +81,30 @@ export const services: ServiceCategory[] = [
     title: "Landscape Design & Build",
     slug: "landscape-design-build",
     href: "/landscape-design-build",
-    summary: "Complete front and backyard transformations, planned and built as one project.",
+    summary: "Complete outdoor transformations, brought together by one dedicated team.",
     subServices: [sub("landscape-design-build", "complete-backyard-renovations", "Complete Backyard Renovations")],
-    photo: { src: "/images/placeholder/design-build.webp", alt: "Curved paved seating area with stone steps set into planting", width: 1600, height: 2400, placeholder: true },
+    photo: { src: "/images/supplied/pergola-dining-terrace.webp", alt: "Backyard terrace with a timber pergola over an outdoor dining table, stone fireplace, lawn and hydrangeas", width: 1672, height: 941, placeholder: true },
   },
   {
     code: "L-2",
     title: "Landscape Installation",
     slug: "landscape-installation",
     href: "/landscape-installation",
-    summary: "Planting, sod, turf and grading that give the design its living layer.",
+    summary: "Thoughtfully selected planting, lawns and grading that bring your outdoor space to life.",
     subServices: [
       sub("landscape-installation", "planting-garden-installation", "Planting & Garden Installation"),
       sub("landscape-installation", "sod-installation", "Sod Installation"),
       sub("landscape-installation", "artificial-turf-installation", "Artificial Turf Installation"),
       sub("landscape-installation", "grading-leveling", "Grading & Leveling"),
     ],
-    photo: { src: "/images/placeholder/installation.webp", alt: "Terraced planting beds above a level lawn", width: 2400, height: 1800, placeholder: true },
+    photo: { src: "/images/supplied/front-entry-walkway-garden.webp", alt: "Curving stone walkway through layered garden beds and a fresh lawn to a stone house entry", width: 1672, height: 941, placeholder: true },
   },
   {
     code: "L-3",
     title: "Hardscaping",
     slug: "hardscaping",
     href: "/hardscaping",
-    summary: "Patios, driveways, walkways, walls and concrete built on a proper base.",
+    summary: "Timeless patios, driveways, walkways and stonework that complement your home.",
     subServices: [
       sub("hardscaping", "paver-patio-installation", "Paver Patio Installation"),
       sub("hardscaping", "paver-driveway-installation", "Paver Driveway Installation"),
@@ -106,32 +112,32 @@ export const services: ServiceCategory[] = [
       sub("hardscaping", "walkway-installation", "Walkway Installation"),
       sub("hardscaping", "concrete-installation-replacement", "Concrete Installation & Replacement"),
     ],
-    photo: { src: "/images/placeholder/hardscaping.webp", alt: "Circular paver patio edged with a low stone wall", width: 2400, height: 1800, placeholder: true },
+    photo: { src: "/images/supplied/stone-terrace-fire-pit.webp", alt: "Wide stone terrace with steps, a round fire pit, seat walls and planted edges at dusk", width: 1672, height: 941, placeholder: true },
   },
   {
     code: "L-4",
     title: "Fencing & Privacy",
     slug: "fencing-privacy",
     href: "/fencing-privacy",
-    summary: "Fences, gates and screening that give the yard its edges.",
+    summary: "Beautiful fencing and privacy solutions that complement your home and garden.",
     subServices: [sub("fencing-privacy", "fence-installation", "Fence Installation")],
-    photo: { src: "/images/placeholder/fencing.webp", alt: "Cedar privacy fence with a lattice top and a matching gate", width: 2400, height: 1600, placeholder: true },
+    photo: { src: "/images/supplied/cedar-privacy-fence.webp", alt: "Horizontal cedar privacy fence behind a garden of hydrangeas, grasses and evergreens", width: 1672, height: 941, placeholder: true },
   },
   {
     code: "L-5",
     title: "Decks & Porches",
     slug: "decks-porches",
     href: "/decks-porches",
-    summary: "Decks and porches that extend the house into the garden.",
-    subServices: [sub("decks-porches", "composite-deck-installation", "Composite Deck Installation")],
-    photo: { src: "/images/placeholder/decks.webp", alt: "Composite deck outside a house with sliding glass doors", width: 2400, height: 1600, placeholder: true },
+    summary: "Inviting outdoor extensions of your home, designed for everyday living.",
+    subServices: [sub("decks-porches", "deck-installation", "Deck Installation")],
+    photo: { src: "/images/supplied/covered-porch-deck.webp", alt: "Covered deck with dark railings, wide stairs and lounge seating beside a stone house", width: 1672, height: 941, placeholder: true },
   },
   {
     code: "L-6",
     title: "Pergolas & Cabanas",
     slug: "pergolas-cabanas",
     href: "/pergolas-cabanas",
-    summary: "Shade structures that turn a patio into a room.",
+    summary: "Beautiful outdoor structures that bring shade, comfort and character to your landscape.",
     subServices: [],
     photo: { src: "/images/placeholder/pergolas.webp", alt: "White pergola beside green hedges in late sun", width: 1600, height: 2400, placeholder: true },
   },
@@ -140,20 +146,48 @@ export const services: ServiceCategory[] = [
     title: "Outdoor Kitchens & Living",
     slug: "outdoor-kitchens-living",
     href: "/outdoor-kitchens-living",
-    summary: "Kitchens, fire and seating built for evenings outside.",
+    summary: "Inviting outdoor kitchens, fire features and gathering spaces designed for the way you entertain.",
     subServices: [],
-    photo: { src: "/images/placeholder/outdoor-kitchen.webp", alt: "Covered outdoor kitchen with a long bar counter and stools", width: 1920, height: 2400, placeholder: true },
+    photo: { src: "/images/supplied/outdoor-kitchen-fireplace.webp", alt: "Covered outdoor kitchen with a stone island, grill, bar seating and a fireplace at dusk", width: 1672, height: 941, placeholder: true },
   },
 ];
 
-// Placeholder steps; Kevin to confirm the process wording.
+// Five steps, wording from the final revisions (10 Dec 2026). No fixed durations or unlimited revisions.
 export const processSteps = [
-  { title: "Consultation", body: "We walk the property with you and talk through how you want to use it." },
-  { title: "Design", body: "We draw the plan: layout, materials and planting, revised until it is right." },
-  { title: "Proposal", body: "A written scope and price for exactly what was drawn." },
-  { title: "Build", body: "The same team that drew it builds it, start to finish." },
-  { title: "Walkthrough", body: "We walk the finished space with you before we call it done." },
+  { title: "Discover", body: "We begin with your vision, project goals and property. After reviewing your inquiry, we arrange the appropriate consultation." },
+  { title: "Design", body: "We develop the agreed design and material selections around your home and lifestyle." },
+  { title: "Plan", body: "We finalize the scope, investment and anticipated schedule before construction begins." },
+  { title: "Build", body: "Our team brings your approved design to life, managing construction, quality and communication." },
+  { title: "Enjoy", body: "We review the completed project together and provide applicable care and warranty guidance." },
 ];
+
+// Placeholder imagery per step until real project photos exist.
+export const stepPhotos: SitePhoto[] = [
+  { src: "/images/placeholder/garden-steps.webp", alt: "Stone garden steps rising through layered planting", width: 1600, height: 2400, placeholder: true },
+  { src: "/images/placeholder/hero-plan.webp", alt: "Pencil drawing of a pergola over a backyard deck", width: 2400, height: 1600, placeholder: true },
+  { src: "/images/placeholder/brick-terrace.webp", alt: "Brick home with a paver terrace, seat walls and a fire pit", width: 2400, height: 1600, placeholder: true },
+  { src: "/images/placeholder/evening-firepit.webp", alt: "Fire pit glowing against a stone wall at night", width: 1600, height: 2400, placeholder: true },
+  { src: "/images/placeholder/evening-garden.webp", alt: "Stone house and garden at dusk with string lights over an outdoor dining table", width: 2400, height: 1800, placeholder: true },
+];
+
+/** Trust strip under the hero (final revisions, 10 Dec 2026). No unverified badges. */
+export const trustPoints = [
+  { title: "Integrated", body: "Design & Build" },
+  { title: "Dedicated Project", body: "Management" },
+  { title: "Quality", body: "Craftsmanship" },
+  { title: "Personalized", body: "Service" },
+];
+
+/** About Anchor and "The Standards Behind Our Work" (Kevin, 10 Dec 2026). */
+export const whyAnchor = {
+  heading: "Beautiful Spaces. Built with Purpose.",
+  points: [
+    { title: "Thoughtful Design", body: "Every project begins with understanding your home, vision and lifestyle." },
+    { title: "Exceptional Craftsmanship", body: "Specialized expertise and attention to the details that matter." },
+    { title: "Complete Project Management", body: "One dedicated team handling every stage of your project." },
+    { title: "Personalized Service", body: "Clear communication, transparency and personal accountability." },
+  ],
+};
 
 export type Town = { name: string; slug: string; href: string };
 
@@ -180,14 +214,14 @@ export type Faq = { question: string; answer: string };
 // until Kevin confirms them.
 export const homeFaqs: Faq[] = [
   {
-    question: "Do you design the project, build it, or both?",
+    question: "Do you design and build?",
     answer:
-      "Both. The same team draws the plan and builds it, so you have one point of contact from the first consultation to the final walkthrough.",
+      "Yes. One dedicated team manages the agreed design and construction from concept to completion. Single-service projects may follow a simpler process, and design services and revisions depend on your agreement.",
   },
   {
     question: "Can you take on just one part, like a patio or a fence?",
     answer:
-      "Yes. Many projects are a single patio, wall, deck or fence. We still start with a consultation and a drawing so it fits the rest of the yard.",
+      "Yes. Many projects are a single patio, wall, deck or fence. Your proposal is tailored to the agreed scope, site conditions and materials.",
   },
   {
     question: "Which areas do you work in?",
@@ -220,6 +254,11 @@ export type ProjectSummary = {
   completed?: string; // e.g. "June 2026"
   duration?: string;
   scope?: string;
+  /** Case-study fields (client brief); every one optional and hidden when empty. */
+  vision?: string;
+  approach?: string;
+  result?: string;
+  investmentRange?: string;
   materials?: string[];
   challenges?: string;
   story?: string[];
@@ -241,11 +280,11 @@ export type Leader = { name: string; role: string; bio: string };
 /** Leadership bios. Empty until Kevin confirms names and supplies wording. */
 export const leadership: Leader[] = [];
 
-// Process page detail. Placeholder wording; Kevin to confirm.
+// Process page detail (final revisions, 10 Dec 2026). No fixed durations, no unlimited revisions, no in-house-only claims, no automatic site-visit promise.
 export const processDetail = [
-  { title: "Consultation", body: "We meet at the property, walk it with you and listen to how you want to use the space. We look at slopes, drainage, sun, access and what is worth keeping.", receive: "A clear sense of what is possible and how we would approach it." },
-  { title: "Design", body: "We draw the plan to scale: layout, materials, planting and lighting. You mark it up, we revise it, and nothing is built until you are happy with the drawing.", receive: "A scaled design plan and material selections." },
-  { title: "Proposal", body: "The proposal is written from the drawing, so the scope and price cover exactly what will be built. If anything changes, it changes on paper first.", receive: "A written scope and price." },
-  { title: "Build", body: "The same team that drew the plan builds it, in the right order: removal, grading, base work, hardscape, structures, planting. You have one point of contact throughout.", receive: "Regular updates from one point of contact." },
-  { title: "Walkthrough", body: "When the work is finished we walk the space with you, go over care for anything planted and make sure it matches the plan.", receive: "A finished space that matches the drawing, and care guidance." },
+  { title: "Discover", body: "We begin with your vision, project goals and property. After reviewing your inquiry, we arrange the appropriate consultation and look at slopes, drainage, sun, access and what is worth keeping.", receive: "A clear sense of what is possible and how we would approach it." },
+  { title: "Design", body: "We develop the agreed design and material selections around your home and lifestyle, and review them with you before anything is built.", receive: "Design deliverables and material selections, as agreed for your project." },
+  { title: "Plan", body: "We finalize the scope, investment and anticipated schedule before construction begins. Your proposal is tailored to the agreed scope, site conditions and materials.", receive: "A written scope, investment and anticipated schedule." },
+  { title: "Build", body: "Our team brings your approved design to life, managing construction, quality and communication, in the right order: removal, grading, base work, hardscape, structures and planting.", receive: "Regular updates from your project team." },
+  { title: "Enjoy", body: "We review the completed project together and provide applicable care and warranty guidance.", receive: "A finished space, with care and warranty guidance." },
 ];

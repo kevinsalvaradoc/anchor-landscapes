@@ -27,7 +27,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
             {i === all.length - 1 ? (
               <span aria-current="page" className="text-fg">{c.label}</span>
             ) : (
-              <Link href={c.href} className="inline-block py-2 hover:text-fg">{c.label}</Link>
+              <Link href={c.href} className="inline-flex min-h-11 items-center hover:text-fg">{c.label}</Link>
             )}
           </li>
         ))}

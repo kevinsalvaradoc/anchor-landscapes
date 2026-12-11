@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "./gsap";
-import type { SiteScrollDetail } from "@/components/site/header-shell";
+/** Scroll position and direction, broadcast as `site:scroll` (mobile action bar). */
+export type SiteScrollDetail = { scroll: number; direction: 1 | -1 | 0 };
 
 /**
  * Lenis smooth scrolling on GSAP's ticker, so ScrollTrigger and Lenis share

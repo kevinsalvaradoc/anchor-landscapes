@@ -47,18 +47,18 @@ export function businessSchema(towns: { name: string }[]) {
     "@id": businessId,
     name: site.name,
     url: site.url,
-    logo: `${site.url}/brand/anchor-logo.png`,
+    logo: `${site.url}/brand/anchor-logo-horizontal.png`,
     image: `${site.url}/og.jpg`,
     telephone: "+1-773-312-5445",
     email: site.email,
-    description: "Landscape design and build on Chicago's North Shore: one team from the first drawing to the final stone.",
+    description: "Landscape design and construction on Chicago's North Shore, with one team managing your project from design to completion.",
     areaServed: towns.map((t) => ({ "@type": "City", name: `${t.name}, IL` })),
   };
 }
 
 /** Short summaries make thin meta descriptions: pad them with the brand line, capped at 155 chars. */
 export function describe(summary: string) {
-  const extra = " Designed and built by one team on Chicago's North Shore.";
+  const extra = " One Anchor team from design to completion on Chicago's North Shore.";
   const out = summary.length < 110 ? summary + extra : summary;
   return out.length > 155 ? `${out.slice(0, 152).replace(/\s+\S*$/, "")}...` : out;
 }

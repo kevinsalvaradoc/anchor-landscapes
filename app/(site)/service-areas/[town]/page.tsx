@@ -23,7 +23,9 @@ export async function generateMetadata({ params }: PageProps<"/service-areas/[to
   const { town } = await params;
   const t = await getTown(town);
   if (!t) return {};
-  return pageMeta({ title: `Landscaping in ${t.name}, IL | Anchor Landscapes`, description: describe(t.intro), path: `/service-areas/${t.slug}` });
+  // Final revisions (10 Dec 2026): title template; description from the town's own local copy so each is distinct.
+  const local = t.localContent?.split(/\n\s*\n/)[0];
+  return pageMeta({ title: `Landscape Design & Build in ${t.name}, IL | Anchor Landscapes`, description: describe(local || t.intro), path: `/service-areas/${t.slug}` });
 }
 
 export default async function TownPage({ params }: PageProps<"/service-areas/[town]">) {
@@ -39,10 +41,10 @@ export default async function TownPage({ params }: PageProps<"/service-areas/[to
     <>
       <PageHero
         crumbs={[
-          { label: "Service Areas", href: "/service-areas" },
+          { label: "Communities", href: "/service-areas" },
           { label: t.name, href: `/service-areas/${t.slug}` },
         ]}
-        title={`Landscape design and build in ${t.name}.`}
+        title={`Landscape Design & Construction in ${t.name}, IL`}
         summary={t.intro}
         photo={featured[0]?.photo}
         facts={[
@@ -52,7 +54,7 @@ export default async function TownPage({ params }: PageProps<"/service-areas/[to
       />
 
       <section aria-labelledby="local-heading" className="mx-auto grid max-w-[1440px] gap-12 px-4 py-28 md:px-8 md:py-36 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-24">
-        <SplitReveal id="local-heading" className="display max-w-[14ch] text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.05] text-fg">
+        <SplitReveal id="local-heading" className="display max-w-[14ch] text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.05]">
           {`What we plan for in ${t.name}.`}
         </SplitReveal>
         <div className="flex flex-col gap-12">
@@ -74,7 +76,7 @@ export default async function TownPage({ params }: PageProps<"/service-areas/[to
       </section>
 
       <section aria-labelledby="services-heading" className="mx-auto max-w-[1440px] px-4 pb-28 md:px-8 md:pb-36">
-        <SplitReveal id="services-heading" className="display mb-12 text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.05] text-fg">
+        <SplitReveal id="services-heading" className="display mb-12 text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.05]">
           {`Services in ${t.name}`}
         </SplitReveal>
         <Fade group className="grid gap-8 md:grid-cols-3">
@@ -107,8 +109,8 @@ export default async function TownPage({ params }: PageProps<"/service-areas/[to
       <FaqSection
         heading={`Working in ${t.name}.`}
         faqs={[
-          { question: `Do you work in ${t.name}?`, answer: `Yes. ${t.name} is one of the North Shore towns we design and build in.` },
-          { question: "How do we get started?", answer: "Request a consultation with your address and a few details about the project. We will set up a time to walk the property with you." },
+          ...(t.faqs ?? []),
+          { question: `How do we get started in ${t.name}?`, answer: "Request a consultation with your address and a few details about the project. Our team will review your inquiry and contact you to discuss the next steps." },
         ]}
       />
       <CtaBand heading={`Planning a project in ${t.name}?`} />

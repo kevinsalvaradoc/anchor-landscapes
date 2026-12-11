@@ -4,17 +4,19 @@
 @import "lenis/dist/lenis.css";
 
 /*
-  Anchor Landscapes: dark premium, minimal.
-  Deep navy canvas from the logo, off-white type, leaf green as the single
-  action colour. Satoshi throughout. Shape rule: square corners everywhere
-  (buttons, chips, photos, panels); rules are hairlines.
+  Anchor Landscapes: light, calm, premium (client brief, 5 Dec 2026).
+  Warm ivory canvas, charcoal text, deep forest green for headings and the
+  one action colour, sage as a quiet secondary tone. Cormorant Garamond for
+  headings, Manrope for text. Shape rule: square corners everywhere; rules
+  are hairlines. Forest panels (.theme-forest) re-map the same tokens, so
+  every component works on both grounds.
 */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-satoshi);
-  --font-heading: var(--font-satoshi);
+  --font-sans: var(--font-manrope);
+  --font-heading: var(--font-cormorant);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -41,6 +43,8 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-on-accent: var(--on-accent);
+  --color-sage: var(--sage);
+  --color-heading: var(--heading);
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -53,34 +57,55 @@
 }
 
 :root {
-  --canvas: oklch(0.17 0.022 255); /* deep navy canvas, from the logo ink */
-  --surface: oklch(0.205 0.024 255); /* panels, footer */
-  --raised: oklch(0.245 0.024 255); /* inputs, hover fills */
-  --fg: oklch(0.95 0.006 120); /* off-white type */
-  --dim: oklch(0.74 0.014 240); /* secondary type, AA on canvas */
-  --line: oklch(0.95 0.006 120 / 0.12); /* hairlines */
-  --accent: oklch(0.74 0.13 128); /* logo leaf green: the one action colour */
-  --accent-fg: oklch(0.8 0.12 128); /* green text on navy */
-  --on-accent: oklch(0.17 0.022 255);
+  --canvas: #f4f1e9; /* warm ivory (brief) */
+  --surface: #e7eae1; /* pale sage panels: trust strip, cards, footer */
+  --raised: #fbfaf6; /* inputs, menus */
+  --fg: #26312b; /* charcoal text (brief), 11.9:1 on ivory */
+  --heading: #233d32; /* forest headings (brief), 10.4:1 */
+  --dim: #4f5c53; /* secondary text, >= 5.7:1 on ivory and sage */
+  --line: rgb(38 49 43 / 0.16); /* hairlines */
+  --accent: #233d32; /* forest: the one action colour */
+  --accent-fg: #2e5a45; /* forest links and hover text, 7:1 */
+  --on-accent: #f4f1e9;
+  --sage: #788878; /* brief's sage: decoration and large numerals only (3.3:1) */
 
   --background: var(--canvas);
   --foreground: var(--fg);
   --card: var(--surface);
   --card-foreground: var(--fg);
-  --popover: var(--surface);
+  --popover: var(--raised);
   --popover-foreground: var(--fg);
   --primary: var(--accent);
   --primary-foreground: var(--on-accent);
-  --secondary: var(--raised);
+  --secondary: var(--surface);
   --secondary-foreground: var(--fg);
-  --muted: var(--raised);
+  --muted: var(--surface);
   --muted-foreground: var(--dim);
   --accent-foreground: var(--on-accent);
-  --destructive: oklch(0.7 0.17 25);
+  --destructive: #a8261d;
   --border: var(--line);
-  --input: oklch(0.95 0.006 120 / 0.45); /* 3:1 non-text contrast */
+  --input: #7a847c; /* field borders, 3:1 non-text contrast */
   --ring: var(--accent);
   --radius: 0rem;
+  color-scheme: light;
+}
+
+/* Forest panels (hero, final call to action, menus): same tokens, inverted ground. */
+.theme-forest {
+  --canvas: #233d32;
+  --surface: #1c3329;
+  --raised: #2a4639;
+  --fg: #f4f1e9;
+  --heading: #f4f1e9;
+  --dim: #c8d2c5; /* 7.5:1 on forest */
+  --line: rgb(244 241 233 / 0.2);
+  --accent: #f4f1e9; /* ivory button on forest */
+  --accent-fg: #dfe8d9;
+  --on-accent: #233d32;
+  --input: rgb(244 241 233 / 0.55);
+  --ring: #f4f1e9;
+  background-color: var(--canvas);
+  color: var(--fg);
   color-scheme: dark;
 }
 
@@ -94,7 +119,7 @@
     /* Keep focused and anchored targets clear of the fixed header and the phone action bar. */
     scroll-padding-top: 88px;
     scroll-padding-bottom: 96px;
-    scrollbar-color: oklch(0.95 0.006 120 / 0.25) var(--canvas);
+    scrollbar-color: rgb(38 49 43 / 0.3) var(--canvas);
   }
   body {
     @apply bg-background text-foreground;
@@ -135,10 +160,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Display voice: Satoshi at weight 500 with tight tracking. */
+/* Display voice: Cormorant Garamond, set large and close; forest on ivory. */
 @utility display {
+  font-family: var(--font-heading);
   font-weight: 500;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.012em;
+  color: var(--heading);
 }
 
 /* ---------- Motion ----------
@@ -150,8 +177,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .js [data-split],
   .js [data-fade],
-  .js [data-fade-group] > *,
-  .js .site-header [data-intro] {
+  .js [data-fade-group] > * {
     visibility: hidden;
   }
   .js [data-draw] {
@@ -163,38 +189,6 @@
   .js [data-fade-lg],
   .js [data-fade-group-lg] > * {
     visibility: hidden;
-  }
-}
-
-/* Hero curtain: exists only when it will animate (JS on, motion allowed). */
-.hero-curtain {
-  display: none;
-}
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .js .hero-curtain {
-    display: block;
-  }
-}
-
-/* Button label roll: the label slides up and its copy follows from below. */
-.roll {
-  display: inline-grid;
-  overflow: hidden;
-  line-height: 1.25;
-}
-.roll > span {
-  grid-area: 1 / 1;
-  transition: transform 450ms var(--ease-out-strong);
-}
-.roll > span + span {
-  transform: translate3d(0, 110%, 0);
-}
-@media (hover: hover) and (pointer: fine) {
-  .group:hover .roll > span:first-child {
-    transform: translate3d(0, -110%, 0);
-  }
-  .group:hover .roll > span + span {
-    transform: none;
   }
 }
 
@@ -214,24 +208,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .roll > span,
   .draw {
-    transition: none;
-  }
-}
-
-/* Header: transparent over the hero, solid once scrolled, tucks away while reading. */
-.site-header {
-  transition:
-    transform 420ms var(--ease-out-strong),
-    background-color 300ms ease,
-    border-color 300ms ease;
-}
-.site-header[data-hidden="true"] {
-  transform: translate3d(0, -100%, 0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-header {
     transition: none;
   }
 }
@@ -264,16 +241,24 @@ html.is-scrolling main {
   pointer-events: none;
 }
 
-/* Process page: the pinned walkthrough needs JS, motion and a wide screen;
-   everywhere else the stacked list shows. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .js .process-scroller {
-    display: block;
-  }
-  .js .process-list {
-    display: none;
-  }
-  .js [data-step-panel]:not(:first-child) {
-    visibility: hidden;
+
+/* Homepage hero (final revisions, 10 Dec 2026): forest scrim over the full-bleed
+   photo so the ivory text keeps AA contrast; heavier and vertical on small screens. */
+.hero-scrim {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--surface) 62%, transparent) 0%,
+    color-mix(in oklab, var(--surface) 88%, transparent) 100%
+  );
+}
+@media (min-width: 1024px) {
+  .hero-scrim {
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--surface) 94%, transparent) 0%,
+      color-mix(in oklab, var(--surface) 78%, transparent) 38%,
+      color-mix(in oklab, var(--surface) 20%, transparent) 66%,
+      transparent 85%
+    );
   }
 }

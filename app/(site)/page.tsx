@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { HomeHero } from "@/components/home/home-hero";
-import { ServicesPan } from "@/components/home/services-pan";
-import { ProcessStack } from "@/components/home/process-stack";
+import { AboutAnchor, FeaturedServices, ProcessSectionHome, TrustStrip, WhereWeWork } from "@/components/home/home-sections";
+import { ProcessRail } from "@/components/home/process-rail";
 import { FeaturedProjects, Testimonials } from "@/components/home/gated-sections";
-import { FaqSection, Towns } from "@/components/home/towns-and-faq";
 import { CtaBand } from "@/components/page/cta-band";
-import { ScrubWords } from "@/components/motion/reveal";
 import { getHome, getProjects, getServices, getTestimonials, getTowns } from "@/lib/cms";
 
 export const metadata: Metadata = pageMeta({
-  title: "Anchor Landscapes | Landscape Design & Build, North Shore",
-  description: "Anchor Landscapes designs and builds complete outdoor spaces on Chicago's North Shore: patios, walls, decks, pergolas, kitchens and planting, from one team.",
+  title: "Anchor Landscapes | Landscape Design & Construction, North Shore",
+  description:
+    "Exceptional outdoor living, thoughtfully designed. Anchor Landscapes plans and manages complete outdoor transformations on Chicago's North Shore: patios, walls, decks, pergolas, kitchens and planting.",
   path: "/",
 });
 
+/** Homepage order from the client's homepage reference (7 Dec 2026). Proof sections stay hidden until real content exists. */
 export default async function Home() {
   const [home, services, projects, testimonials, towns] = await Promise.all([
     getHome(),
@@ -24,24 +24,21 @@ export default async function Home() {
     getTowns(),
   ]);
   const featured = projects.filter((p) => p.featured).concat(projects.filter((p) => !p.featured));
+  const aboutPhoto = { src: "/images/placeholder/stone-dining-night.webp", alt: "Stone-walled outdoor dining nook lit at night", width: 1600, height: 2399, placeholder: true };
 
   return (
     <>
-      <HomeHero hero={home} />
-
-      <section aria-label="About Anchor" className="mx-auto max-w-[1440px] px-4 py-32 md:px-8 md:py-48">
-        <ScrubWords className="max-w-[30ch] text-[clamp(1.75rem,3.7vw,3.4rem)] leading-[1.12] font-medium tracking-[-0.03em] text-fg">
-          {home.intro}
-        </ScrubWords>
-      </section>
-
-      <ServicesPan services={services} heading={home.servicesHeading} />
+      <HomeHero hero={home} hasProjects={projects.length > 0} />
+      <TrustStrip points={home.trust} />
+      <FeaturedServices services={services} heading={home.servicesHeading} intro={home.servicesIntro} />
       <FeaturedProjects projects={featured} />
-      <ProcessStack steps={home.process} heading={home.processHeading} />
+      <AboutAnchor heading={home.whyHeading} body={home.intro} photo={aboutPhoto} />
+      <ProcessSectionHome heading={home.processHeading} intro={home.processIntro}>
+        <ProcessRail steps={home.process} />
+      </ProcessSectionHome>
       <Testimonials items={testimonials} />
-      <Towns towns={towns} />
-      <FaqSection faqs={home.faqs} />
-      <CtaBand heading={home.ctaHeading} body={home.ctaBody} />
+      <WhereWeWork towns={towns} />
+      <CtaBand heading={home.ctaHeading} body={home.ctaBody} eyebrow="Your outdoor vision" />
     </>
   );
 }

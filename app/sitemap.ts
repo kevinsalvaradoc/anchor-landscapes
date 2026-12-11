@@ -6,7 +6,8 @@ import { getProjects, getServicePages, getServices, getTowns } from "@/lib/cms";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, pages, towns, projects] = await Promise.all([getServices(), getServicePages(), getTowns(), getProjects()]);
   const url = (path: string) => `${site.url}${path}`;
-  const staticRoutes = ["/", "/services", "/projects", "/process", "/about", "/service-areas", "/request-consultation", "/privacy-policy"];
+  // "Our Work" joins the sitemap once real projects exist (until then it is an empty holding page).
+  const staticRoutes = ["/", "/services", ...(projects.length ? ["/projects"] : []), "/process", "/about", "/service-areas", "/request-consultation", "/privacy-policy"];
   return [
     ...staticRoutes.map((p) => ({ url: url(p), changeFrequency: "monthly" as const, priority: p === "/" ? 1 : 0.7 })),
     ...services.map((s) => ({ url: url(s.href), changeFrequency: "monthly" as const, priority: 0.9 })),

@@ -8,7 +8,7 @@ import { ProjectIndex } from "@/components/projects/project-index";
 import { getProjects, getServices } from "@/lib/cms";
 
 export const metadata: Metadata = pageMeta({
-  title: "Landscape Projects | Anchor Landscapes",
+  title: "Our Work | Anchor Landscapes",
   description: "Finished outdoor spaces by Anchor Landscapes across Chicago's North Shore, each with the plan, the build and the result.",
   path: "/projects",
 });
@@ -18,7 +18,7 @@ export default async function ProjectsPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ label: "Projects", href: "/projects" }]}
+        crumbs={[{ label: "Our Work", href: "/projects" }]}
         title="From the drawing to the finished yard."
         summary="Each project shows where it started, what was built and how it turned out."
         showActions={false}
@@ -29,7 +29,7 @@ export default async function ProjectsPage() {
         ) : (
           <div className="grid gap-8 bg-surface p-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:p-14">
             <div className="flex flex-col gap-4">
-              <h2 className="display text-[clamp(1.8rem,3vw,2.6rem)] leading-[1.08] text-fg">Case studies are coming soon.</h2>
+              <h2 className="display text-[clamp(1.8rem,3vw,2.6rem)] leading-[1.08]">Case studies are coming soon.</h2>
               <p className="max-w-[52ch] text-lg leading-relaxed text-dim">
                 Finished projects are being added. Each one will show the plan, the build and the result.
               </p>
@@ -39,7 +39,7 @@ export default async function ProjectsPage() {
                 See what we build
               </Link>
               <Link href="/process" className="text-base font-medium text-fg underline underline-offset-4 hover:text-accent-fg">
-                How a project runs
+                Our design &amp; construction process
               </Link>
             </div>
           </div>

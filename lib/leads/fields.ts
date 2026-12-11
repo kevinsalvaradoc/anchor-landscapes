@@ -1,14 +1,28 @@
 import { z } from "zod";
+import { isLeadPhotoUrl } from "./photos";
 
-// Option lists shared by the form and the server. Budget brackets are
-// placeholders until Kevin confirms them.
-export const budgetOptions = ["Under $15,000", "$15,000 to $30,000", "$30,000 to $60,000", "$60,000 to $100,000", "Over $100,000", "Not sure yet"];
-export const timelineOptions = ["As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Next season", "Just planning for now"];
+// Option lists shared by the form and the server, from the client brief of
+// 5 Dec 2026. Budget bands are qualification choices, not public minimums.
+export const budgetOptions = ["Under $10k", "$10k to under $25k", "$25k to under $50k", "$50k to under $100k", "$100k to under $200k", "$200k+", "Not sure, I'd like guidance"];
+export const timelineOptions = ["As soon as possible", "1 to 3 months", "3 to 6 months", "Next season", "Flexible"];
+
+/**
+ * Final revisions (10 Dec 2026): "Complete outdoor transformation" and the
+ * "Landscape Design & Build" category are one choice, shown under this label.
+ */
+export const DESIGN_BUILD_CHOICE = "Complete Landscape Design & Build";
+export const serviceChoiceLabel = (c: { title: string; slug?: string }) =>
+  c.slug === "landscape-design-build" || c.title === "Landscape Design & Build" ? DESIGN_BUILD_CHOICE : c.title;
+
+/** Broad choice offered with the categories (client brief). */
+export const generalServiceOptions = ["Design guidance"];
 export const sourceOptions = ["Google search", "Google ads", "Referral from a friend or neighbor", "Saw our work nearby", "Social media", "Other"];
 
 /** Every service a visitor can pick: categories and their sub-pages. */
-export const serviceOptionsFrom = (categories: { title: string; subServices: { title: string }[] }[]) =>
-  categories.flatMap((c) => [c.title, ...c.subServices.map((s) => s.title)]);
+export const serviceOptionsFrom = (categories: { title: string; slug?: string; subServices: { title: string }[] }[]) => [
+  ...generalServiceOptions,
+  ...categories.flatMap((c) => [serviceChoiceLabel(c), ...c.subServices.map((s) => s.title)]),
+];
 
 const optional = z.string().trim().max(500).optional().transform((v) => (v ? v : undefined));
 
@@ -31,14 +45,7 @@ export const leadSchema = z.object({
   // Only our own consultation uploads (Vercel Blob), never arbitrary links.
   photoUrls: z
     .array(
-      z.url().refine((u) => {
-        try {
-          const url = new URL(u);
-          return url.protocol === "https:" && url.hostname.endsWith(".public.blob.vercel-storage.com") && url.pathname.startsWith("/consultations/");
-        } catch {
-          return false;
-        }
-      }, "Invalid photo."),
+      z.url().refine(isLeadPhotoUrl, "Invalid photo."),
     )
     .max(8)
     .default([]),

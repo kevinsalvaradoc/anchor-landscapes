@@ -11,10 +11,10 @@ export function RowLink({ href, title, meta, children }: { href: string; title: 
     <Link href={href} className="group relative isolate grid items-center gap-3 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] md:gap-10">
       <span
         aria-hidden
-        className="absolute inset-y-0 -inset-x-4 -z-10 origin-left scale-x-0 bg-surface transition-transform duration-700 ease-[var(--ease-out-strong)] group-hover:scale-x-100 md:-inset-x-6"
+        className="absolute inset-y-0 -inset-x-4 -z-10 origin-left scale-x-0 bg-surface transition-transform duration-400 ease-[var(--ease-out-strong)] group-hover:scale-x-100 md:-inset-x-6"
       />
       <span className="flex items-baseline gap-4">
-        <span className="text-[clamp(1.75rem,3.4vw,3rem)] font-medium tracking-[-0.035em] text-fg transition-transform duration-700 ease-[var(--ease-out-strong)] group-hover:translate-x-3">
+        <span className="text-[clamp(2rem,3.8vw,3.4rem)] font-heading font-medium text-heading transition-[transform,color] duration-300 ease-[var(--ease-out-strong)] group-hover:translate-x-1.5 group-hover:text-accent-fg">
           {title}
         </span>
         {meta && <span className="text-sm text-dim">{meta}</span>}

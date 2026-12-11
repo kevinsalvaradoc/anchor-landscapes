@@ -37,7 +37,7 @@ A premium landscape **design and build** company for complete outdoor transforma
 
 ## Brand Commitments
 
-- Name: Anchor Landscapes. Logo (from the current site, `public/brand/anchor-logo-current.webp`): an anchor in front of pine trees and a green hill inside a circle, with an "ANCHOR" wordmark in navy ink (≈ #0d1623) and "LANDSCAPES" spaced below it in leaf green (≈ #88b751). The logo is used unchanged. A vector version is still needed from the client.
+- Name: Anchor Landscapes. Logo: the client's new files (10 Dec 2026), `docs/brief/2026-12-10/logos/`. Site uses the horizontal version, `public/brand/anchor-logo-horizontal.png` (charcoal "A" and ANCHOR, leaf green "LANDSCAPES"), with `-light` variants for forest panels and the mark alone for the favicon. The "Design • Build • Maintain" version is not used until Kevin confirms. A vector version is still needed.
 - Contact: (773) 312-5445, support@anchorlandscapes.com, Chicago, Illinois.
 - Kevin offered to supply the exact wording for the homepage headline, leadership bios and CTAs. Use his wording when it arrives.
 

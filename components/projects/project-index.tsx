@@ -42,7 +42,7 @@ export function ProjectIndex({ projects, categories }: { projects: ProjectSummar
                 />
               </span>
               <span className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
-                <span className="display text-xl text-fg group-hover:text-accent-fg">{p.title}</span>
+                <span className="display text-xl group-hover:text-accent-fg">{p.title}</span>
                 <span className="shrink-0 text-sm text-dim">{p.town}</span>
               </span>
             </Link>

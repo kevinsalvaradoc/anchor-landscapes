@@ -1,40 +1,54 @@
 import Image from "next/image";
+import Link from "next/link";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { site } from "@/lib/content/site";
 import type { HomeContent } from "@/lib/cms";
-import { ButtonAnchor, ButtonLink } from "@/components/kit/button";
+import { ButtonLink } from "@/components/kit/button";
+import { Eyebrow } from "@/components/kit/eyebrow";
 import { HeroMedia } from "@/components/motion/media";
-import { Fade, ScrollExit, SplitReveal } from "@/components/motion/reveal";
+import { Fade, SplitReveal } from "@/components/motion/reveal";
 
-export function HomeHero({ hero }: { hero: Pick<HomeContent, "headline" | "sub" | "built"> }) {
+/**
+ * Full-width hero (final revisions, 10 Dec 2026, and the concept in that
+ * document): a golden-hour outdoor-living photo with a forest scrim and the
+ * promise, North Shore line and consultation button over it. "Explore Our
+ * Work" appears once real projects exist; until then the phone is secondary.
+ */
+export function HomeHero({ hero, hasProjects }: { hero: Pick<HomeContent, "headline" | "sub" | "built">; hasProjects: boolean }) {
   return (
-    <section aria-labelledby="hero-heading" className="relative isolate flex min-h-[100dvh] flex-col justify-end overflow-hidden">
-      <HeroMedia curtain className="absolute inset-0 -z-10">
-        <Image src={hero.built.src} alt={hero.built.alt} fill preload fetchPriority="high" quality={85} sizes="100vw" className="object-cover" />
+    <section aria-labelledby="hero-heading" className="theme-forest relative isolate pt-[76px]">
+      <HeroMedia className="absolute inset-x-0 top-[76px] bottom-0 -z-10 overflow-hidden">
+        <Image src={hero.built.src} alt={hero.built.alt} fill preload fetchPriority="high" quality={85} sizes="100vw" className="object-cover object-[70%_center]" />
       </HeroMedia>
-      {/* Legibility: top for the header, bottom for the headline */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 bg-gradient-to-b from-canvas/85 to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-gradient-to-t from-canvas via-canvas/70 to-transparent" />
+      <div aria-hidden className="hero-scrim absolute inset-x-0 top-[76px] bottom-0 -z-10" />
 
-      <ScrollExit className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 pb-24 md:px-8 md:pb-16 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
-        <SplitReveal
-          as="h1"
-          id="hero-heading"
-          on="load"
-          desktopOnly
-          by="chars"
-          delay={0.55}
-          className="display max-w-[14ch] text-[clamp(2.75rem,6.4vw,6rem)] leading-[0.98] text-fg"
-        >
+      <div className="mx-auto flex min-h-[min(82dvh,760px)] max-w-[1440px] flex-col justify-center gap-6 px-4 py-20 sm:px-8 md:py-24">
+        <Eyebrow className="!text-[color:var(--dim)]">Landscape design &amp; construction</Eyebrow>
+        <SplitReveal as="h1" id="hero-heading" on="load" desktopOnly delay={0.15} className="display max-w-[28ch] text-[clamp(2.75rem,4.6vw,4.5rem)] leading-[1.03]">
           {hero.headline}
         </SplitReveal>
-        <Fade group desktopOnly delay={0.85} className="flex flex-col gap-6 lg:pb-3">
-          <p className="max-w-[40ch] text-lg leading-relaxed text-fg/80">{hero.sub}</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <ButtonLink href={site.consultationHref}>Request a Consultation</ButtonLink>
-            <ButtonAnchor href={site.phone.href}>{site.phone.display}</ButtonAnchor>
+        <Fade desktopOnly delay={0.45} className="flex flex-col gap-7">
+          <div className="flex flex-col gap-3">
+            <p className="max-w-[44ch] text-lg leading-relaxed text-fg">{hero.sub}</p>
+            <p className="text-[15px] text-dim italic">Serving Chicago&apos;s North Shore and surrounding communities.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+            <ButtonLink href={site.consultationHref} arrow={false} className="h-13 px-8 text-base">
+              Request a Consultation
+            </ButtonLink>
+            {hasProjects ? (
+              <Link href="/projects" className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-fg">
+                <span className="draw">Explore Our Work</span>
+                <CaretRight size={14} aria-hidden className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+              </Link>
+            ) : (
+              <a href={site.phone.href} className="group inline-flex min-h-11 items-center text-[15px] font-semibold tabular-nums text-fg">
+                <span className="draw">or call {site.phone.display}</span>
+              </a>
+            )}
           </div>
         </Fade>
-      </ScrollExit>
+      </div>
     </section>
   );
 }

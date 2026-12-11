@@ -107,9 +107,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'home-page': HomePage;
+    'about-page': AboutPage;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -192,6 +194,13 @@ export interface ServiceCategory {
   intro?:
     | {
         text: string;
+        id?: string | null;
+      }[]
+    | null;
+  benefits?:
+    | {
+        title: string;
+        body: string;
         id?: string | null;
       }[]
     | null;
@@ -297,6 +306,13 @@ export interface ServicePage {
         id?: string | null;
       }[]
     | null;
+  benefits?:
+    | {
+        title: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
   scope?:
     | {
         value: string;
@@ -364,13 +380,21 @@ export interface Project {
   slug: string;
   featured?: boolean | null;
   /**
-   * e.g. Winnetka
+   * The project appears on the website only when this is ticked. Never show the street address.
+   */
+  consent?: boolean | null;
+  /**
+   * Town only, e.g. Winnetka. Never the street address.
    */
   town: string;
   services?: (number | ServiceCategory)[] | null;
   completed?: string | null;
   duration?: string | null;
+  investmentRange?: string | null;
   scope?: string | null;
+  vision?: string | null;
+  approach?: string | null;
+  result?: string | null;
   materials?:
     | {
         value: string;
@@ -820,6 +844,13 @@ export interface ServiceCategoriesSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  benefits?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
   included?:
     | T
     | {
@@ -867,6 +898,13 @@ export interface ServicePagesSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  benefits?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
   scope?:
     | T
     | {
@@ -911,11 +949,16 @@ export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   featured?: T;
+  consent?: T;
   town?: T;
   services?: T;
   completed?: T;
   duration?: T;
+  investmentRange?: T;
   scope?: T;
+  vision?: T;
+  approach?: T;
+  result?: T;
   materials?:
     | T
     | {
@@ -1210,10 +1253,27 @@ export interface HomePage {
   id: number;
   headline: string;
   subheadline: string;
-  intro?: string | null;
   heroBuilt?: (number | null) | Media;
+  trustPoints?:
+    | {
+        title: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
   servicesHeading?: string | null;
+  servicesIntro?: string | null;
+  whyHeading?: string | null;
+  intro?: string | null;
+  whyPoints?:
+    | {
+        title: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
   processHeading?: string | null;
+  processIntro?: string | null;
   processSteps?:
     | {
         title: string;
@@ -1235,15 +1295,93 @@ export interface HomePage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page".
+ */
+export interface AboutPage {
+  id: number;
+  heroHeading?: string | null;
+  heroIntro?: string | null;
+  heroPhoto?: (number | null) | Media;
+  storyHeading?: string | null;
+  story?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  founderName?: string | null;
+  founderRole?: string | null;
+  founderTagline?: string | null;
+  founderBio?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * A real photo of Kevin. Leave empty to show text only.
+   */
+  founderPhoto?: (number | null) | Media;
+  timelineHeading?: string | null;
+  timeline?:
+    | {
+        period: string;
+        title: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
+  backgroundHeading?: string | null;
+  backgroundIntro?: string | null;
+  companies?:
+    | {
+        name: string;
+        body: string;
+        photo?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  standardsHeading?: string | null;
+  standards?:
+    | {
+        title: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
+  philosophy?: string | null;
+  ctaHeading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
   headline?: T;
   subheadline?: T;
-  intro?: T;
   heroBuilt?: T;
+  trustPoints?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
   servicesHeading?: T;
+  servicesIntro?: T;
+  whyHeading?: T;
+  intro?: T;
+  whyPoints?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
   processHeading?: T;
+  processIntro?: T;
   processSteps?:
     | T
     | {
@@ -1260,6 +1398,64 @@ export interface HomePageSelect<T extends boolean = true> {
       };
   ctaHeading?: T;
   ctaBody?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  heroHeading?: T;
+  heroIntro?: T;
+  heroPhoto?: T;
+  storyHeading?: T;
+  story?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  founderName?: T;
+  founderRole?: T;
+  founderTagline?: T;
+  founderBio?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  founderPhoto?: T;
+  timelineHeading?: T;
+  timeline?:
+    | T
+    | {
+        period?: T;
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  backgroundHeading?: T;
+  backgroundIntro?: T;
+  companies?:
+    | T
+    | {
+        name?: T;
+        body?: T;
+        photo?: T;
+        id?: T;
+      };
+  standardsHeading?: T;
+  standards?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  philosophy?: T;
+  ctaHeading?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

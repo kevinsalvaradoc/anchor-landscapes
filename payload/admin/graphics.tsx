@@ -2,7 +2,7 @@
 
 export function Logo() {
   // eslint-disable-next-line @next/next/no-img-element -- admin chrome, static brand asset
-  return <img src="/brand/anchor-logo.png" alt="Anchor Landscapes" className="anchor-admin-logo" />;
+  return <img src="/brand/anchor-logo-horizontal.png" alt="Anchor Landscapes" className="anchor-admin-logo" />;
 }
 
 export function Icon() {

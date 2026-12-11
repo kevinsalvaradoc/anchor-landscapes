@@ -56,8 +56,9 @@ export default buildConfig({
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || "" },
     migrationDir: path.resolve(dirname, "payload/migrations"),
-    // Dev pushes schema changes; production runs committed migrations
-    push: process.env.NODE_ENV !== "production",
+    // Dev pushes schema changes to the local database only. Any remote database
+    // (Neon) gets committed migrations, even when a script runs in dev mode.
+    push: process.env.NODE_ENV !== "production" && /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URI || process.env.DATABASE_URL || ""),
   }),
   // Password resets and admin invites. Without a key, Payload logs emails to the console.
   ...(process.env.RESEND_API_KEY

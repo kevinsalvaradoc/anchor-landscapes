@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
 import Link from "next/link";
 import { CaretDown, List, X } from "@phosphor-icons/react";
-import { nav, site, type ServiceCategory } from "@/lib/content/site";
+import { site, type ServiceCategory } from "@/lib/content/site";
+import { Wordmark } from "./wordmark";
 import { buttonClass } from "@/components/kit/button";
 import { EASE, MOTION_OK, gsap } from "@/components/motion/gsap";
 
@@ -17,7 +17,7 @@ const subscribe = () => () => {};
  * While open, the rest of the page is inert; focus moves in and returns to
  * the toggle on close.
  */
-export function MobileMenu({ services }: { services: ServiceCategory[] }) {
+export function MobileMenu({ services, nav }: { services: ServiceCategory[]; nav: { label: string; href: string }[] }) {
   const [open, setOpen] = useState(false);
   const isClient = useSyncExternalStore(subscribe, () => true, () => false);
   const panel = useRef<HTMLDivElement>(null);
@@ -51,7 +51,7 @@ export function MobileMenu({ services }: { services: ServiceCategory[] }) {
     };
   }, [open]);
 
-  const link = "flex min-h-14 items-center text-[28px] font-medium tracking-tight text-fg";
+  const link = "flex min-h-14 items-center font-heading text-[32px] font-medium text-heading";
 
   return (
     <>
@@ -80,7 +80,7 @@ export function MobileMenu({ services }: { services: ServiceCategory[] }) {
             className="fixed inset-0 z-50 overflow-y-auto bg-canvas lg:hidden"
           >
             <div className="flex h-[72px] items-center justify-between px-4">
-              <Image src="/brand/anchor-logo-light.png" alt="Anchor Landscapes" width={1065} height={325} sizes="160px" className="h-8 w-auto" />
+              <Wordmark />
               <button
                 ref={closeBtn}
                 type="button"

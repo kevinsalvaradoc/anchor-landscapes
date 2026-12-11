@@ -22,11 +22,11 @@ export default function ThankYouPage() {
     </Suspense>
     <section className="mx-auto flex min-h-[80dvh] max-w-[1100px] flex-col justify-center gap-8 px-4 pt-32 pb-24 md:px-8">
       <span className="text-sm text-accent-fg">Request received</span>
-      <SplitReveal as="h1" on="load" by="chars" delay={0.2} className="display max-w-[16ch] text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.03] text-fg">
+      <SplitReveal as="h1" on="load" by="chars" delay={0.2} className="display max-w-[16ch] text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.03]">
         Thank you. We will be in touch.
       </SplitReveal>
       <p className="max-w-[52ch] text-lg leading-relaxed text-dim">
-        We have your request and a confirmation is on its way to your inbox. We will call you to set up a time to walk the property.
+        We have your inquiry and a confirmation is on its way to your inbox. Next, our team reviews the details and contacts you for a short discovery call. If the project is a good fit, we then arrange a site visit.
       </p>
       <div className="flex flex-wrap gap-x-8 gap-y-3">
         <a href={site.phone.href} className="text-base font-medium tabular-nums text-fg underline underline-offset-4 hover:text-accent-fg">

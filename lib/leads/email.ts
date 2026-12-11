@@ -2,6 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { site } from "@/lib/content/site";
 import type { Lead } from "./fields";
+import { leadPhotoLink } from "./photos";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -26,7 +27,7 @@ function teamHtml(lead: Lead, savedId: string | null) {
     </table>
     <h3 style="margin:24px 0 8px">Project</h3>
     <p style="white-space:pre-wrap;margin:0">${esc(lead.description)}</p>
-    ${lead.photoUrls.length ? `<h3 style="margin:24px 0 8px">Photos</h3>${lead.photoUrls.map((u, i) => `<p style="margin:4px 0"><a href="${esc(u)}">Photo ${i + 1}</a></p>`).join("")}` : ""}
+    ${lead.photoUrls.length ? `<h3 style="margin:24px 0 8px">Photos</h3>${lead.photoUrls.map((u, i) => `<p style="margin:4px 0"><a href="${esc(leadPhotoLink(u))}">Photo ${i + 1}</a></p>`).join("")}` : ""}
   </div>`;
 }
 
@@ -34,7 +35,7 @@ function customerHtml(lead: Lead) {
   return `
   <div style="font-family:Arial,sans-serif;color:#0d1623;max-width:560px">
     <p>Hi ${esc(lead.name.split(" ")[0])},</p>
-    <p>Thank you for your consultation request. We have your details and will be in touch to set up a time to walk the property with you.</p>
+    <p>Thank you for your consultation request. Our team will review your inquiry and contact you to discuss your vision and the next steps.</p>
     <p>You asked about: ${esc(lead.services.join(", "))}.</p>
     <p>If anything changes or you would like to talk sooner, call us at ${site.phone.display} or reply to this email.</p>
     <p>Anchor Landscapes</p>

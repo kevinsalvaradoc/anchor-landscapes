@@ -11,7 +11,7 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
   }, [error]);
   return (
     <section className="mx-auto flex min-h-[80dvh] max-w-[1100px] flex-col justify-center gap-8 px-4 pt-32 pb-24 md:px-8">
-      <h1 className="display max-w-[18ch] text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.03] text-fg">Something went wrong on our side.</h1>
+      <h1 className="display max-w-[18ch] text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.03]">Something went wrong on our side.</h1>
       <p className="max-w-[52ch] text-lg leading-relaxed text-dim">
         Please try again. If you were sending a consultation request, call us at {site.phone.display} so nothing is lost.
       </p>
