@@ -6,7 +6,9 @@ import { site } from "@/lib/content/site";
   uploaded privately and only signed-in admins can open them, through
   /api/lead-photo. Without it, the public store is used (unguessable URLs).
 */
-export const privatePhotosToken = () => process.env.LEADS_BLOB_READ_WRITE_TOKEN || undefined;
+// Vercel names the variable from the connection prefix ("LEADS" gives LEADS_READ_WRITE_TOKEN).
+export const privatePhotosToken = () =>
+  process.env.LEADS_BLOB_READ_WRITE_TOKEN || process.env.LEADS_READ_WRITE_TOKEN || undefined;
 export const photoAccess = (): "private" | "public" => (privatePhotosToken() ? "private" : "public");
 
 /** True for a consultation photo stored in one of our Blob stores. */
